@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-const PALETTE = ["#dbeafe", "#dcfce7", "#fef3c7", "#fce7f3", "#e0e7ff", "#ccfbf1"];
+const PALETTE = ["#f0f0f0", "#e8e8e8", "#f5f5f5", "#ececec", "#e5e5e5", "#f2f2f2"];
 
 function initials(name: string) {
   const parts = name
@@ -22,7 +22,7 @@ export function Avatar({
   size?: number;
   shape?: "circle" | "square";
 }) {
-  const radius = shape === "circle" ? "rounded-full" : "rounded-xl";
+  const radius = shape === "circle" ? "rounded-full" : "rounded-[2px]";
   if (src) {
     return (
       <Image
@@ -31,7 +31,7 @@ export function Avatar({
         width={size}
         height={size}
         sizes={`${size}px`}
-        className={`${radius} shrink-0 border border-line bg-white object-cover`}
+        className={`${radius} shrink-0 border border-line bg-white object-cover grayscale`}
         style={{ width: size, height: size }}
       />
     );

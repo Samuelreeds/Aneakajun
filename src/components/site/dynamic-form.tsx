@@ -48,7 +48,7 @@ export function DynamicForm({ form, locale, labels }: { form: PublicForm; locale
       {message && (
         <p
           role={message.ok ? "status" : "alert"}
-          className={`rounded p-4 text-[15px] ${message.ok ? "bg-[#eaf5f3] text-brand" : "bg-red-50 text-red-700"}`}
+          className={`border p-4 text-[15px] ${message.ok ? "border-ink bg-white text-ink" : "border-ink bg-ink text-white"}`}
         >
           {message.text}
         </p>
@@ -78,7 +78,7 @@ export function DynamicForm({ form, locale, labels }: { form: PublicForm; locale
           <span className="label">
             {f.label}
             {f.required && (
-              <span className="text-red-600" aria-label={labels.required}>
+              <span className="text-ink" aria-label={labels.required}>
                 {" "}
                 *
               </span>
@@ -119,7 +119,7 @@ export function DynamicForm({ form, locale, labels }: { form: PublicForm; locale
                       type={f.type === "RADIO" ? "radio" : "checkbox"}
                       name={f.key}
                       value={o.value}
-                      className="size-4 accent-[#09786a]"
+                      className="size-4 accent-black"
                     />
                     {o.label}
                   </label>
@@ -131,7 +131,7 @@ export function DynamicForm({ form, locale, labels }: { form: PublicForm; locale
                 </p>
               )}
               {err && (
-                <p id={`${id}-err`} className="mt-1 text-sm text-red-700">
+                <p id={`${id}-err`} className="mt-1 text-sm font-medium text-ink">
                   {err}
                 </p>
               )}
@@ -141,10 +141,10 @@ export function DynamicForm({ form, locale, labels }: { form: PublicForm; locale
           return (
             <div key={f.key}>
               <label className="flex items-start gap-2.5 text-[15px]">
-                <input {...common} type="checkbox" className="mt-1 size-4 accent-[#09786a]" />
+                <input {...common} type="checkbox" className="mt-1 size-4 accent-black" />
                 <span>
                   {f.label}
-                  {f.required && <span className="text-red-600"> *</span>}
+                  {f.required && <span className="text-ink"> *</span>}
                 </span>
               </label>
               {f.helpText && (
@@ -153,7 +153,7 @@ export function DynamicForm({ form, locale, labels }: { form: PublicForm; locale
                 </p>
               )}
               {err && (
-                <p id={`${id}-err`} className="mt-1 text-sm text-red-700">
+                <p id={`${id}-err`} className="mt-1 text-sm font-medium text-ink">
                   {err}
                 </p>
               )}
@@ -185,7 +185,7 @@ export function DynamicForm({ form, locale, labels }: { form: PublicForm; locale
               </p>
             )}
             {err && (
-              <p id={`${id}-err`} className="mt-1 text-sm text-red-700">
+              <p id={`${id}-err`} className="mt-1 text-sm font-medium text-ink">
                 {err}
               </p>
             )}

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Nanum_Gothic, Noto_Sans_Khmer } from "next/font/google";
+import { Inter, Noto_Sans_Khmer } from "next/font/google";
 import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
@@ -9,10 +9,9 @@ import { siteUrl } from "@/lib/seo";
 import { getLocalizedSettings } from "@/server/queries/taxonomy";
 import "@/app/globals.css";
 
-const nanum = Nanum_Gothic({
-  variable: "--font-nanum",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
-  weight: ["400", "700", "800"],
   display: "swap",
 });
 const khmer = Noto_Sans_Khmer({
@@ -46,11 +45,11 @@ export default async function LocaleLayout({ children, params }: Props) {
   const settings = await getLocalizedSettings(locale);
 
   return (
-    <html lang={HTML_LANG[locale]} className={`${nanum.variable} ${khmer.variable}`}>
-      <body className="flex min-h-dvh flex-col">
+    <html lang={HTML_LANG[locale]} className={`${inter.variable} ${khmer.variable}`}>
+      <body className="mono-media flex min-h-dvh flex-col">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-brand focus:shadow-lg focus:ring-2 focus:ring-brand focus:ring-offset-2"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:bg-ink focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white"
         >
           {t.common.skipToContent}
         </a>

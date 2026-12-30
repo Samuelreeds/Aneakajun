@@ -7,19 +7,18 @@ import { LanguageSwitcher } from "./language-switcher";
 import { MainNav } from "./main-nav";
 import { UserMenu } from "./user-menu";
 
-/** Splits the site name into the ClassyAds two-tone wordmark (e.g. ANEAKA + JUN). */
+/** Plain wordmark: the site name in tracked uppercase, one colour. */
 export function Wordmark({ name, className = "" }: { name: string; className?: string }) {
-  const upper = name.toUpperCase();
-  const split = upper === "ANEAKAJUN" ? 6 : Math.ceil(upper.length / 2);
   return (
-    <span className={`text-xl font-extrabold tracking-tight ${className}`}>
-      <span className="text-black transition-colors on-hero:text-white">{upper.slice(0, split)}</span>
-      <span className="text-brand transition-colors on-hero:text-[#7fe0cf]">{upper.slice(split)}</span>
+    <span
+      className={`text-[15px] font-bold tracking-[0.22em] text-ink uppercase transition-colors on-hero:text-white ${className}`}
+    >
+      {name}
     </span>
   );
 }
 
-/** Fixed header: transparent over the home hero, the ClassyAds white card elsewhere. */
+/** Fixed header: transparent over the home hero, a white bar elsewhere. */
 export function SiteHeader({ locale, t, siteName }: { locale: Locale; t: Dictionary; siteName: string }) {
   const items = [
     { href: localePath(locale, "/people"), label: t.nav.people },
@@ -33,7 +32,7 @@ export function SiteHeader({ locale, t, siteName }: { locale: Locale; t: Diction
       <Link
         href={localePath(locale, "/")}
         aria-label={siteName}
-        className="shrink-0 transition-opacity hover:opacity-80"
+        className="shrink-0 transition-opacity hover:opacity-70"
       >
         <Wordmark name={siteName} />
       </Link>

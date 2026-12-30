@@ -37,7 +37,7 @@ export default async function AboutPage({ params }: Props) {
       />
       <div className="bg-canvas pb-20">
         <div className="container-page grid gap-8 lg:grid-cols-[2fr_1fr]">
-          <div className="relative z-10 -mt-12 space-y-8">
+          <div className="relative z-10 mt-12 space-y-8">
             <DetailCard title={t.about.title}>
               <p className="text-lg leading-relaxed text-ink-soft">{t.about.intro}</p>
               {s.description && <p className="mt-4 leading-relaxed text-ink-soft">{s.description}</p>}
@@ -56,7 +56,7 @@ export default async function AboutPage({ params }: Props) {
                   <li key={href}>
                     <Link
                       href={localePath(locale, href)}
-                      className="group flex flex-col items-center rounded-[7px] border border-line py-5 text-center hover:border-brand"
+                      className="group flex flex-col items-center border border-line py-5 text-center hover:border-brand"
                     >
                       <Icon name={icon} className="size-9 text-brand" />
                       <span className="mt-2 text-[15px] text-muted group-hover:text-brand">{label}</span>

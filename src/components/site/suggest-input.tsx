@@ -119,7 +119,7 @@ export function SuggestInput({
         <ul
           id={listId}
           role="listbox"
-          className="absolute inset-x-0 top-full z-40 mt-1.5 overflow-hidden rounded-[6px] bg-white py-1 text-left shadow-[var(--shadow-card)]"
+          className="absolute inset-x-0 top-full z-40 mt-px overflow-hidden border border-ink bg-white py-1 text-left"
         >
           {items.map((s, i) => (
             <li

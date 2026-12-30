@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./icons";
 
-/** Horizontally scrolling row with ClassyAds-style ← → controls (scroll-snap, keyboard friendly). */
+/** Horizontally scrolling row with ← → controls (scroll-snap, keyboard friendly). */
 export function Carousel({ children, label }: { children: React.ReactNode; label: string }) {
   const ref = useRef<HTMLUListElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -43,19 +43,19 @@ export function Carousel({ children, label }: { children: React.ReactNode; label
       >
         {children}
       </ul>
-      <div className="mt-4 flex items-center justify-center gap-8">
+      <div className="mt-2 flex items-center justify-end gap-2">
         <button
           type="button"
           onClick={() => scroll(-1)}
           disabled={!canScrollLeft}
-          className="grid size-10 place-items-center rounded-full text-[#555] transition hover:bg-black/5 hover:text-brand disabled:pointer-events-none disabled:opacity-25"
+          className="grid size-10 place-items-center border border-line text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white disabled:pointer-events-none disabled:opacity-30"
           aria-label="Previous"
         >
-          <Icon name="arrowLeft" className="size-6" />
+          <Icon name="arrowLeft" className="size-4" />
         </button>
-        <span aria-hidden="true" className="h-1.5 w-12 overflow-hidden rounded-full bg-line">
+        <span aria-hidden="true" className="order-first mr-auto h-px w-32 overflow-hidden bg-line">
           <span
-            className="block h-full rounded-full bg-brand transition-all duration-300"
+            className="block h-full bg-ink transition-all duration-300"
             style={{
               width: canScrollLeft && canScrollRight ? "50%" : "35%",
               marginLeft: !canScrollLeft ? "0%" : !canScrollRight ? "65%" : "25%",
@@ -66,10 +66,10 @@ export function Carousel({ children, label }: { children: React.ReactNode; label
           type="button"
           onClick={() => scroll(1)}
           disabled={!canScrollRight}
-          className="grid size-10 place-items-center rounded-full text-[#555] transition hover:bg-black/5 hover:text-brand disabled:pointer-events-none disabled:opacity-25"
+          className="grid size-10 place-items-center border border-line text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white disabled:pointer-events-none disabled:opacity-30"
           aria-label="Next"
         >
-          <Icon name="arrowRight" className="size-6" />
+          <Icon name="arrowRight" className="size-4" />
         </button>
       </div>
     </div>

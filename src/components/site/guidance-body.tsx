@@ -9,8 +9,8 @@ import { Icon } from "./icons";
 import { GuidanceCard } from "./journey-cards";
 
 const KIND_STYLE: Record<string, string> = {
-  NOTE: "border-l-4 border-brand bg-[#eaf5f3] p-5 rounded-r",
-  WARNING: "border-l-4 border-[#b8730a] bg-[#fdf3e3] p-5 rounded-r",
+  NOTE: "border-l-2 border-ink bg-canvas p-5",
+  WARNING: "border-2 border-ink bg-white p-5",
 };
 
 /**
@@ -59,8 +59,8 @@ export function GuidanceBody({
         <article className="min-w-0">
           {previewBanner}
           {/* Mobile & tablet Table of Contents */}
-          <details className="group mb-6 rounded-[7px] border border-line bg-white p-4 shadow-xs lg:hidden">
-            <summary className="flex cursor-pointer items-center justify-between font-semibold text-black">
+          <details className="group mb-6 border border-line bg-white p-4 shadow-xs lg:hidden">
+            <summary className="flex cursor-pointer items-center justify-between font-semibold text-ink">
               <span>{t.guidance.contents}</span>
               <Icon name="chevronDown" className="size-4 transition-transform group-open:rotate-180" />
             </summary>
@@ -85,7 +85,7 @@ export function GuidanceBody({
               )}
             </ol>
           </details>
-          <div className="overflow-hidden rounded-[7px] bg-white shadow-[var(--shadow-card)]">
+          <div className="overflow-hidden border border-line bg-white">
             {guide.videoUrl ? (
               <video
                 className="aspect-video w-full bg-black"
@@ -113,7 +113,7 @@ export function GuidanceBody({
                         {s.kind === "WARNING" ? t.guidance.warning : t.guidance.note}
                       </p>
                     )}
-                    <h2 className="text-[1.45rem] font-normal text-black">{s.heading}</h2>
+                    <h2 className="text-[1.45rem] font-semibold tracking-[-0.015em] text-ink">{s.heading}</h2>
                     {s.imageUrl && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={s.imageUrl} alt={s.heading} className="mt-4 w-full rounded object-cover" />
@@ -135,10 +135,10 @@ export function GuidanceBody({
                 <div
                   id="continue"
                   data-testid="guidance-lock"
-                  className="mt-8 scroll-mt-28 rounded-[7px] border border-line bg-canvas p-7 text-center"
+                  className="mt-8 scroll-mt-28 border border-line bg-canvas p-7 text-center"
                 >
                   <Icon name="lock" className="mx-auto size-9 text-brand" />
-                  <p className="mt-3 text-xl font-bold text-black">{t.guidance.lockedTitle}</p>
+                  <p className="mt-3 text-xl font-bold text-ink">{t.guidance.lockedTitle}</p>
                   <p className="mx-auto mt-2 max-w-md text-ink-soft">{t.guidance.lockedText}</p>
                   <a href={signInHref} className="btn-primary mt-5 h-[43px] px-6">
                     {t.guidance.signInGoogle}
@@ -160,8 +160,8 @@ export function GuidanceBody({
               ) : (
                 <>
                   {guide.nextSteps && (
-                    <section id="next-steps" className="mt-12 rounded-[7px] bg-[#eaf5f3] p-6">
-                      <h2 className="text-[1.45rem] font-normal text-brand">{t.guidance.nextSteps}</h2>
+                    <section id="next-steps" className="mt-12 bg-ink p-6 text-white [&_*]:!text-inherit [&_a]:underline">
+                      <h2 className="text-[1.45rem] font-semibold tracking-[-0.015em]">{t.guidance.nextSteps}</h2>
                       <Markdown source={guide.nextSteps} className="prose-content mt-3" />
                       <Link href={formHref} className="btn-primary mt-5 h-[43px] px-6">
                         {t.guidance.applyCta}
@@ -178,7 +178,7 @@ export function GuidanceBody({
 
               {guide.references.length > 0 && (
                 <section id="references" className="mt-12 border-t border-line pt-8">
-                  <h2 className="text-[1.25rem] font-normal text-black">{t.guidance.references}</h2>
+                  <h2 className="text-[1.25rem] font-semibold tracking-[-0.015em] text-ink">{t.guidance.references}</h2>
                   <ol className="mt-4 list-decimal space-y-2 pl-5 text-[15px]">
                     {guide.references.map((r) => (
                       <li key={r.id}>
@@ -205,8 +205,8 @@ export function GuidanceBody({
         </article>
 
         <aside className="lg:sticky lg:top-6 lg:self-start">
-          <nav aria-label={t.guidance.contents} className="rounded-[7px] bg-white p-6 shadow-[var(--shadow-card)]">
-            <p className="text-sm font-bold text-black">{t.guidance.contents}</p>
+          <nav aria-label={t.guidance.contents} className="border border-line bg-white p-6">
+            <p className="text-sm font-bold text-ink">{t.guidance.contents}</p>
             <ol className="mt-3 space-y-2 text-[15px]">
               {toc.map((item) => (
                 <li key={item.id}>
@@ -233,7 +233,7 @@ export function GuidanceBody({
 
       {related.length > 0 && (
         <section className="container-page mt-16">
-          <h2 className="mb-6 text-[1.4rem] font-normal text-black">{t.guidance.related}</h2>
+          <h2 className="mb-6 text-[1.4rem] font-semibold tracking-[-0.015em] text-ink">{t.guidance.related}</h2>
           <ul className="grid gap-[30px] sm:grid-cols-2 lg:grid-cols-3">
             {related.map((g) => (
               <li key={g.id}>
@@ -261,7 +261,7 @@ function ReviewNotice({ guide, locale, t }: { guide: GuidanceDetail; locale: Loc
     );
   }
   return (
-    <p className="mt-5 flex items-start gap-2 rounded bg-[#fdf3e3] p-3 text-sm text-[#7a4b04]" role="note">
+    <p className="mt-5 flex items-start gap-2 border border-ink p-3 text-sm text-ink" role="note">
       <Icon name="alert" className="mt-0.5 size-4 shrink-0" />
       {t.guidance.notReviewed}
     </p>

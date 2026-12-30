@@ -1,13 +1,8 @@
 import type { Metadata } from "next";
-import { Nanum_Gothic, Noto_Sans_Khmer } from "next/font/google";
+import { Inter, Noto_Sans_Khmer } from "next/font/google";
 import "../globals.css";
 
-const nanum = Nanum_Gothic({
-  variable: "--font-nanum",
-  subsets: ["latin"],
-  weight: ["400", "700", "800"],
-  display: "swap",
-});
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
 const khmer = Noto_Sans_Khmer({
   variable: "--font-khmer",
   subsets: ["khmer"],
@@ -22,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${nanum.variable} ${khmer.variable}`}>
+    <html lang="en" className={`${inter.variable} ${khmer.variable}`}>
       <body className="min-h-dvh bg-canvas">{children}</body>
     </html>
   );

@@ -30,12 +30,12 @@ export default async function SignInPage({ params, searchParams }: Props) {
       <PageHero title={t.auth.signInTitle} />
       <section className="section bg-canvas">
         <div className="container-page">
-          <div className="mx-auto max-w-md rounded-[7px] bg-white p-8 text-center shadow-[var(--shadow-card)]">
+          <div className="mx-auto max-w-md border border-line bg-white p-8 text-center ">
             <p className="text-ink-soft">{t.auth.signInText}</p>
             {errorText && (
               <p
                 role="alert"
-                className="mt-5 rounded bg-[#fdf3e3] p-3 text-sm text-[#7a4b04]"
+                className="mt-5 border border-ink p-3 text-sm text-ink"
                 data-testid="signin-error"
               >
                 {errorText}
@@ -44,7 +44,7 @@ export default async function SignInPage({ params, searchParams }: Props) {
             {configured && (
               <a
                 href={`/auth/google/start?next=${encodeURIComponent(next)}`}
-                className="mt-6 inline-flex h-[46px] w-full items-center justify-center gap-3 rounded-[7px] border border-line bg-white text-[15px] text-black transition hover:bg-canvas"
+                className="mt-6 inline-flex h-[46px] w-full items-center justify-center gap-3 border border-line bg-white text-[15px] text-ink transition hover:bg-canvas"
               >
                 <svg viewBox="0 0 48 48" className="size-5" aria-hidden="true">
                   <path

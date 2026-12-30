@@ -54,7 +54,7 @@ export function OrganizationProfileView({
 
       <div className="bg-canvas pb-20">
         <div className="container-page">
-          <section className="card-elevated relative z-10 -mt-8 sm:-mt-12 overflow-hidden">
+          <section className="card-elevated relative z-10 mt-10 sm:mt-12 overflow-hidden">
             {org.coverUrl && (
               <MediaPanel
                 src={org.coverUrl}
@@ -71,7 +71,7 @@ export function OrganizationProfileView({
                 alt={`${org.name} logo`}
                 sizes="112px"
                 fit="contain"
-                className="size-24 shrink-0 rounded-[7px] border border-line sm:size-28"
+                className="size-24 shrink-0 border border-line sm:size-28"
               />
               <div className="min-w-0">
                 <div className="flex flex-wrap gap-2">
@@ -139,7 +139,7 @@ export function OrganizationProfileView({
               )}
               {keyPeople.length > 0 && (
                 <section>
-                  <h2 className="mb-6 text-[1.35rem] font-normal text-black">{t.organizations.keyPeople}</h2>
+                  <h2 className="mb-6 text-[1.35rem] font-semibold tracking-[-0.015em] text-ink">{t.organizations.keyPeople}</h2>
                   <ul className="grid gap-6 sm:grid-cols-2">
                     {keyPeople.map((m) => (
                       <li key={m.person.id}>
@@ -155,7 +155,7 @@ export function OrganizationProfileView({
               )}
               {otherMembers.length > 0 && (
                 <section>
-                  <h2 className="mb-6 text-[1.35rem] font-normal text-black">{t.organizations.members}</h2>
+                  <h2 className="mb-6 text-[1.35rem] font-semibold tracking-[-0.015em] text-ink">{t.organizations.members}</h2>
                   <ul className="grid gap-6 sm:grid-cols-2">
                     {otherMembers.map((m) => (
                       <li key={m.person.id}>
@@ -205,7 +205,7 @@ export function OrganizationProfileView({
                   <ul className="space-y-4">
                     {org.articles.map((a) => (
                       <li key={a.slug}>
-                        <Link href={localePath(locale, `/articles/${a.slug}`)} className="text-black hover:text-brand">
+                        <Link href={localePath(locale, `/articles/${a.slug}`)} className="text-ink hover:text-brand">
                           {a.title}
                         </Link>
                         {a.publishedAt && <p className="text-sm text-muted">{formatDate(a.publishedAt, locale)}</p>}

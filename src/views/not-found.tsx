@@ -10,7 +10,7 @@ export default function NotFound() {
       <PageHero title={t.common.notFoundTitle} subtitle={t.common.notFoundText} />
       <div className="bg-canvas py-20 text-center">
         <p className="text-[5rem] leading-none text-brand">404</p>
-        <Link href="/" className="btn-primary mt-8 h-[43px] px-6 text-base font-normal">
+        <Link href="/" className="btn-primary mt-8 h-11 px-6 text-[15px]">
           {t.common.backHome}
         </Link>
       </div>

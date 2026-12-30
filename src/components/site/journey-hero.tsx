@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { Icon } from "./icons";
-import { Skyline } from "./skyline";
 
 export type HeroJourney = {
   key: string;
@@ -16,14 +15,13 @@ export type HeroJourney = {
   href: string;
 };
 
-/** Lighter tint of a journey colour that stays legible on the dark hero. */
-const tint = (c: string, amount = 55) => `color-mix(in oklab, ${c} ${amount}%, white)`;
+/** Fallback photograph when no hero image or journey cover is set. */
+const DEFAULT_POSTER = "/images/hero.jpg";
 
 /**
- * Cinematic home hero: optional looping muted video (wider screens, motion
- * allowed), poster/fallback image with a slow push-in, layered light and a
- * temple horizon. Only the headline "I want to [Live ▾] in Cambodia." and one
- * "Learn more" button: the selector is the single journey chooser on the page.
+ * Home hero: a black-and-white photograph (or muted video on wide screens)
+ * under a dark overlay, with the headline "I want to [Live ▾] in Cambodia."
+ * and one call to action. The selector is the single journey chooser on the page.
  */
 export function JourneyHero({
   prefix,
@@ -117,68 +115,37 @@ export function JourneyHero({
     e.preventDefault();
   };
 
-  const poster = imageUrl ?? current.coverUrl;
-  const accent = current.accentColor;
+  const poster = imageUrl ?? current.coverUrl ?? DEFAULT_POSTER;
 
   return (
     <section
       aria-label={`${prefix} ${current.verb} ${suffix}`}
-      className="relative isolate flex min-h-[max(680px,100svh)] flex-col overflow-hidden bg-hero-ink text-white"
+      className="relative isolate flex min-h-[max(600px,88svh)] flex-col overflow-hidden bg-ink text-white"
     >
-      {/* ── Background layers ── */}
-      {journeys.map((j, i) => (
+      <div aria-hidden="true" className="absolute inset-0 -z-20 overflow-hidden">
         <div
-          key={j.key}
-          aria-hidden="true"
-          className="absolute inset-0 -z-30 transition-opacity duration-1000 ease-(--ease-out-soft)"
-          style={{
-            opacity: i === index ? 1 : 0,
-            background: `radial-gradient(120% 80% at 75% 85%, ${j.accentColor} 0%, transparent 60%), radial-gradient(90% 70% at 10% 10%, color-mix(in oklab, ${j.accentColor} 45%, #06221f) 0%, transparent 70%), linear-gradient(160deg, #06221f 0%, #0a2f2a 45%, #041513 100%)`,
-          }}
+          className={`photo absolute inset-0 bg-cover bg-center transition-opacity duration-700 ${videoReady ? "opacity-0" : "opacity-100"}`}
+          style={{ backgroundImage: `url(${JSON.stringify(poster)})` }}
         />
-      ))}
-      {/* Drifting light, like late-afternoon sun through haze. */}
-      <div
-        aria-hidden="true"
-        className="absolute -top-1/4 left-1/2 -z-20 size-[70vmax] -translate-x-1/2 animate-drift rounded-full opacity-40 blur-3xl"
-        style={{ background: `radial-gradient(circle, ${tint(accent, 35)} 0%, transparent 60%)` }}
-      />
-      {(poster || (videoUrl && playVideo)) && (
-        <div aria-hidden="true" className="absolute inset-0 -z-20 overflow-hidden">
-          {poster && (
-            <div
-              className={`absolute inset-0 animate-kenburns bg-cover bg-center transition-opacity duration-700 ${videoReady ? "opacity-0" : "opacity-100"}`}
-              style={{ backgroundImage: `url(${JSON.stringify(poster)})` }}
-            />
-          )}
-          {videoUrl && playVideo && (
-            <video
-              className={`absolute inset-0 size-full object-cover transition-opacity duration-1000 ${videoReady ? "opacity-100" : "opacity-0"}`}
-              src={videoUrl}
-              poster={poster ?? undefined}
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="metadata"
-              onPlaying={() => setVideoReady(true)}
-            />
-          )}
-        </div>
-      )}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 opacity-[0.06] [background-image:radial-gradient(#fff_1px,transparent_1px)] [background-size:24px_24px]"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(0_0_0/0.55)_0%,rgb(0_0_0/0.15)_28%,rgb(0_0_0/0.1)_60%,rgb(4_21_19/0.85)_100%)]"
-      />
-      <Skyline className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[34vh] max-h-[300px] min-h-[150px] w-full text-[#031210] opacity-90" />
+        {videoUrl && playVideo && (
+          <video
+            className={`absolute inset-0 size-full object-cover transition-opacity duration-1000 ${videoReady ? "opacity-100" : "opacity-0"}`}
+            src={videoUrl}
+            poster={poster}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            onPlaying={() => setVideoReady(true)}
+          />
+        )}
+      </div>
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-black/60" />
 
       {/* ── Content ── */}
-      <div className="container-page flex flex-1 flex-col items-center justify-center pt-28 pb-28 text-center sm:pt-32 sm:pb-36">
-        <h1 className="relative z-20 mx-auto max-w-[17ch] animate-rise text-[clamp(2.5rem,7vw,5.6rem)] leading-[1.08] font-normal tracking-[-0.02em] [animation-delay:80ms] sm:max-w-[20ch] lg:max-w-none [:lang(km)_&]:leading-[1.38] [:lang(km)_&]:tracking-normal">
+      <div className="container-page flex flex-1 flex-col justify-end pt-32 pb-20 sm:pb-28">
+        <h1 className="relative z-20 max-w-[16ch] text-[clamp(2.6rem,6.4vw,5.25rem)] leading-[1.04] font-semibold tracking-[-0.035em] [:lang(km)_&]:leading-[1.38] [:lang(km)_&]:tracking-normal">
           <span>{prefix} </span>
           <span ref={wrapRef} className="relative inline-block align-baseline">
             <button
@@ -189,6 +156,7 @@ export function JourneyHero({
               aria-controls={listId}
               aria-label={`${chooseLabel}: ${current.verb}`}
               data-testid="journey-select"
+              data-kbd={kbd ? "true" : "false"}
               onClick={() => {
                 setActive(index);
                 setOpen((v) => !v);
@@ -202,18 +170,14 @@ export function JourneyHero({
               }}
               // Same typeface, weight, colour and baseline as the sentence for every
               // option; only the underline and the chevron carry the journey colour.
-              className="hero-select group/sel inline cursor-pointer rounded-md font-bold whitespace-nowrap text-white outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-4 focus-visible:ring-offset-[#06221f]"
+              className="hero-select group/sel inline cursor-pointer font-semibold whitespace-nowrap text-white outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-4 focus-visible:ring-offset-black"
             >
-              <span
-                className="underline decoration-[0.06em] underline-offset-[0.16em] transition-[text-decoration-color] duration-500 [text-decoration-skip-ink:none]"
-                style={{ textDecorationColor: tint(accent, 60) }}
-              >
+              <span className="underline decoration-white/60 decoration-[0.05em] underline-offset-[0.14em] transition-[text-decoration-color] group-hover/sel:decoration-white [text-decoration-skip-ink:none]">
                 {current.verb}
               </span>
               <span
                 aria-hidden="true"
-                className="ml-[0.2em] inline-grid size-[0.56em] translate-y-[-0.08em] place-items-center rounded-full align-middle text-white shadow-lg transition-[background-color,transform] duration-300 group-hover/sel:scale-110"
-                style={{ background: accent }}
+                className="ml-[0.18em] inline-grid size-[0.5em] translate-y-[-0.08em] place-items-center rounded-full border border-white/60 align-middle text-white transition-colors group-hover/sel:bg-white group-hover/sel:text-black"
               >
                 <Icon
                   name="chevronDown"
@@ -232,8 +196,8 @@ export function JourneyHero({
               aria-hidden={!open}
               inert={!open}
               onKeyDown={onListKey}
-              className={`absolute top-full left-1/2 z-30 mt-4 w-[min(22rem,88vw)] origin-top -translate-x-1/2 rounded-2xl bg-white p-2 text-left text-base font-normal tracking-normal text-black shadow-[0_24px_60px_-12px_rgb(0_0_0/0.45)] ring-1 ring-black/5 outline-none transition duration-200 ease-(--ease-out-soft) ${
-                open ? "visible translate-y-0 scale-100 opacity-100" : "invisible -translate-y-2 scale-95 opacity-0"
+              className={`absolute top-full left-0 z-30 mt-3 w-[min(22rem,88vw)] border border-ink bg-white text-left text-base font-normal tracking-normal text-ink outline-none transition duration-150 ${
+                open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-1 opacity-0"
               }`}
             >
               {journeys.map((j, i) => (
@@ -244,18 +208,15 @@ export function JourneyHero({
                   aria-selected={i === index}
                   onPointerEnter={() => setActive(i)}
                   onClick={() => choose(i)}
-                  className={`relative flex cursor-pointer items-start gap-3.5 rounded-xl px-3 py-3 transition-colors ${
-                    i === active ? "bg-black/[0.045]" : ""
+                  className={`relative flex cursor-pointer items-start gap-3.5 border-b border-line px-4 py-3.5 transition-colors last:border-0 ${
+                    i === active ? "bg-canvas" : ""
                   }`}
                 >
-                  <span
-                    className={`grid size-11 shrink-0 place-items-center rounded-xl text-white shadow-sm transition-transform duration-200 ${i === active ? "scale-105" : ""}`}
-                    style={{ background: `linear-gradient(140deg, ${tint(j.accentColor, 80)}, ${j.accentColor})` }}
-                  >
-                    <Icon name={j.icon} className="size-5" />
+                  <span className="mt-0.5 grid size-9 shrink-0 place-items-center border border-line text-ink">
+                    <Icon name={j.icon} className="size-4" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="flex items-center justify-between gap-2 text-[17px] leading-snug font-bold">
+                    <span className="flex items-center justify-between gap-2 text-base leading-snug font-semibold">
                       {j.verb}
                       {i === index && <Icon name="check" className="size-4 shrink-0" />}
                     </span>
@@ -273,39 +234,34 @@ export function JourneyHero({
         </h1>
 
         {subtitle && (
-          <p className="relative z-20 mx-auto mt-4 max-w-2xl animate-rise text-base leading-relaxed text-white/85 [animation-delay:140ms] sm:text-lg">
+          <p className="relative z-20 mt-6 max-w-xl text-base leading-relaxed text-white/75 sm:text-lg">
             {subtitle}
           </p>
         )}
 
-        <div className="mt-10 flex animate-rise justify-center [animation-delay:200ms] sm:mt-12">
+        <div className="mt-10 flex flex-wrap items-center gap-6">
           <Link
             href={current.href}
             data-testid="journey-cta"
             aria-label={`${ctaLabel}: ${current.title}`}
-            className="group/cta inline-flex min-h-[54px] items-center gap-3 rounded-full py-2 pr-2 pl-7 text-left text-[17px] text-white shadow-[0_14px_40px_-12px_rgb(0_0_0/0.6)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_50px_-12px_rgb(0_0_0/0.7)] active:translate-y-0 active:scale-[0.98]"
-            style={{ background: `linear-gradient(120deg, ${accent}, ${tint(accent, 75)})` }}
+            className="group/cta inline-flex h-12 items-center gap-3 border border-white bg-white px-6 text-[15px] font-semibold text-ink transition-colors hover:bg-transparent hover:text-white"
           >
-            <span key={current.key} className="animate-rise font-bold [animation-duration:0.4s]">
+            <span key={current.key}>
               {ctaLabel}
             </span>
-            <span className="grid size-[38px] shrink-0 place-items-center rounded-full bg-white/20 transition-transform duration-300 group-hover/cta:translate-x-0.5">
-              <Icon name="arrowRight" className="size-5" />
-            </span>
+            <Icon name="arrowRight" className="size-4 transition-transform group-hover/cta:translate-x-0.5" />
           </Link>
         </div>
       </div>
 
-      {/* Scroll indicator cue */}
+      {/* Scroll cue */}
       <a
         href="#main-content"
         aria-label={scrollLabel ?? "Scroll to content"}
-        className="group absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-1.5 text-xs tracking-wider uppercase text-white/70 transition-colors hover:text-white"
+        className="absolute right-5 bottom-6 z-20 hidden items-center gap-3 text-[11px] font-semibold tracking-[0.18em] text-white/60 uppercase transition-colors hover:text-white sm:right-8 sm:flex"
       >
-        <span className="sr-only sm:not-sr-only text-[11px] font-semibold">{scrollLabel ?? "Scroll"}</span>
-        <span className="relative flex h-8 w-5 items-start justify-center rounded-full border border-white/30 p-1">
-          <span className="block h-2 w-1 rounded-full bg-white animate-scroll-cue" />
-        </span>
+        {scrollLabel ?? "Scroll"}
+        <span aria-hidden="true" className="h-10 w-px bg-white/40" />
       </a>
     </section>
   );

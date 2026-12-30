@@ -25,7 +25,7 @@ export function UserMenu({ labels }: { labels: { signIn: string; signOut: string
   if (me === undefined)
     return (
       <span
-        className="inline-block h-4 w-16 animate-pulse rounded bg-black/10 on-hero:bg-white/20"
+        className="inline-block h-4 w-16 animate-pulse bg-black/10 on-hero:bg-white/20"
         aria-hidden="true"
       />
     );
@@ -33,7 +33,7 @@ export function UserMenu({ labels }: { labels: { signIn: string; signOut: string
     return (
       <Link
         href={`${pathname === "/km" || pathname.startsWith("/km/") ? "/km" : ""}/signin?next=${encodeURIComponent(pathname)}`}
-        className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-2 text-[15px] text-black transition-colors hover:text-brand on-hero:text-white/90 on-hero:hover:text-white"
+        className="inline-flex items-center gap-1.5 px-2.5 py-2 text-sm text-ink-soft transition-colors hover:text-ink on-hero:text-white/75 on-hero:hover:text-white"
         data-testid="signin-link"
       >
         <svg
@@ -56,13 +56,13 @@ export function UserMenu({ labels }: { labels: { signIn: string; signOut: string
         // eslint-disable-next-line @next/next/no-img-element
         <img src={me.avatarUrl} alt="" className="size-8 rounded-full" referrerPolicy="no-referrer" />
       ) : (
-        <span className="grid size-8 place-items-center rounded-full bg-brand text-sm text-white" aria-hidden="true">
+        <span className="grid size-8 place-items-center rounded-full bg-ink text-sm text-white on-hero:bg-white on-hero:text-ink" aria-hidden="true">
           {me.name.slice(0, 1).toUpperCase()}
         </span>
       )}
-      <span className="max-w-28 truncate text-[15px] text-black on-hero:text-white">{me.name}</span>
+      <span className="max-w-28 truncate text-sm text-ink on-hero:text-white">{me.name}</span>
       {me.isStaff && (
-        <Link href="/admin" className="text-sm text-brand hover:underline on-hero:text-white">
+        <Link href="/admin" className="text-sm text-ink underline underline-offset-2 on-hero:text-white">
           {labels.admin}
         </Link>
       )}
@@ -70,7 +70,7 @@ export function UserMenu({ labels }: { labels: { signIn: string; signOut: string
         <input type="hidden" name="next" value={pathname} />
         <button
           type="submit"
-          className="text-sm text-muted transition-colors hover:text-brand on-hero:text-white/70 on-hero:hover:text-white"
+          className="text-sm text-muted transition-colors hover:text-ink on-hero:text-white/70 on-hero:hover:text-white"
         >
           {labels.signOut}
         </button>

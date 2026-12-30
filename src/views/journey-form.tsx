@@ -25,10 +25,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const STATUS_STYLE: Record<string, string> = {
-  PENDING: "bg-pill text-black",
-  IN_REVIEW: "bg-[#e6ecfa] text-[#2f4b9c]",
-  APPROVED: "bg-[#eaf5f3] text-brand",
-  REJECTED: "bg-red-50 text-red-700",
+  PENDING: "bg-pill text-ink",
+  IN_REVIEW: "border border-line text-ink-soft",
+  APPROVED: "border border-ink bg-ink text-white",
+  REJECTED: "border border-ink text-ink line-through",
 };
 
 export default async function JourneyFormPage({ params }: Props) {
@@ -53,7 +53,7 @@ export default async function JourneyFormPage({ params }: Props) {
       />
       <section className="section bg-canvas">
         <div className="container-page grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <div className="rounded-[7px] bg-white p-6 shadow-[var(--shadow-card)] sm:p-10">
+          <div className="border border-line bg-white p-6  sm:p-10">
             {!form ? (
               <p className="text-ink-soft">{t.form.noForm}</p>
             ) : !user ? (
@@ -93,8 +93,8 @@ export default async function JourneyFormPage({ params }: Props) {
 
           {user && (
             <aside className="lg:self-start">
-              <div className="rounded-[7px] bg-white p-6 shadow-[var(--shadow-card)]" data-testid="my-submissions">
-                <h2 className="text-lg text-black">{t.form.yourRequests}</h2>
+              <div className="border border-line bg-white p-6 " data-testid="my-submissions">
+                <h2 className="text-lg text-ink">{t.form.yourRequests}</h2>
                 {mine.length === 0 ? (
                   <p className="mt-2 text-sm text-muted">—</p>
                 ) : (
@@ -102,7 +102,7 @@ export default async function JourneyFormPage({ params }: Props) {
                     {mine.map((s) => (
                       <li key={s.id} className="flex items-center justify-between gap-3 py-3 text-sm">
                         <span>
-                          <span className="block text-black">
+                          <span className="block text-ink">
                             {localizedField(s.form.title, s.form.titleKm, locale)}
                           </span>
                           <span className="text-muted">

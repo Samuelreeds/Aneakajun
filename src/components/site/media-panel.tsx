@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-const TINTS = ["#e6f2f0", "#eef3e6", "#f3efe6", "#e8eef5", "#f1e8ee", "#e9f1f4"];
+const TINTS = ["#f5f5f5", "#efefef", "#f2f2f2", "#ebebeb", "#f7f7f7", "#eeeeee"];
 
 function initials(name: string) {
   const parts = name
@@ -33,7 +33,7 @@ export function MediaPanel({
 }) {
   if (src) {
     return (
-      <div className={`relative overflow-hidden ${fit === "contain" ? "bg-white" : "bg-pill"} ${className}`}>
+      <div className={`relative overflow-hidden ${fit === "contain" ? "bg-white" : "bg-canvas"} ${className}`}>
         <Image
           src={src}
           alt={alt ?? name}
@@ -49,9 +49,9 @@ export function MediaPanel({
     <div
       aria-hidden="true"
       className={`relative grid place-items-center overflow-hidden ${className}`}
-      style={{ background: dark ? "linear-gradient(135deg,#0b3d36,#09786a)" : tint }}
+      style={{ background: dark ? "#171717" : tint }}
     >
-      <span className={`text-5xl font-extrabold tracking-tight ${dark ? "text-white/25" : "text-brand/35"}`}>
+      <span className={`text-4xl font-semibold tracking-[-0.02em] ${dark ? "text-white/25" : "text-black/20"}`}>
         {initials(name)}
       </span>
     </div>

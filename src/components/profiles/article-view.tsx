@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { ArticleCard, OrganizationCard, PersonCard } from "@/components/site/cards";
+import { ArticleCard } from "@/components/site/cards";
 import { PageHero } from "@/components/site/hero";
 import { MediaPanel } from "@/components/site/media-panel";
+import { Avatar } from "@/components/ui/avatar";
 import { CenteredTitle, Chip } from "@/components/site/section";
 import { ShareButtons } from "@/components/site/share-buttons";
 import { localePath, type Locale } from "@/lib/i18n/config";
@@ -10,7 +11,6 @@ import { formatDate } from "@/lib/i18n/localize";
 import { Markdown } from "@/lib/markdown";
 import type { ArticleDetail } from "@/server/queries/articles";
 import { SideCard } from "./detail-card";
-import { cardLabels } from "./organization-profile";
 
 export function ArticleView({
   article,
@@ -23,7 +23,6 @@ export function ArticleView({
   t: Dictionary;
   shareUrl: string;
 }) {
-  const labels = cardLabels(t);
   const meta = [
     article.author ? `${t.common.by} ${article.author.name}` : null,
     article.publishedAt ? formatDate(article.publishedAt, locale) : null,
@@ -50,12 +49,12 @@ export function ArticleView({
         ]}
       />
 
-      <div className="bg-canvas pb-20">
-        <div className="container-page grid gap-8 lg:grid-cols-[2fr_1fr]">
+      <div className="bg-white pb-20">
+        <div className="container-page grid items-start gap-12 lg:grid-cols-[2fr_1fr]">
           {/* Mark the language of fallback (untranslated) content for screen readers. */}
           <article
             lang={article.isFallback ? "en" : undefined}
-            className="card-elevated relative z-10 -mt-8 sm:-mt-12 overflow-hidden"
+            className="relative mt-10 min-w-0 sm:mt-12"
           >
             {article.image && (
               <MediaPanel
@@ -66,8 +65,8 @@ export function ArticleView({
                 className="aspect-video w-full"
               />
             )}
-            <div className="p-6 sm:p-10">
-              {article.excerpt && <p className="mb-8 text-xl leading-relaxed text-black">{article.excerpt}</p>}
+            <div className="pt-8 sm:pt-10">
+              {article.excerpt && <p className="mb-8 text-xl leading-relaxed text-ink sm:text-[1.375rem]">{article.excerpt}</p>}
               <Markdown source={article.body} className="prose-content" />
               {article.tags.length > 0 && (
                 <ul className="mt-10 flex flex-wrap gap-2" aria-label={t.articles.tags}>
@@ -99,7 +98,7 @@ export function ArticleView({
                     className="size-14 shrink-0 rounded-full [&_span]:text-lg"
                   />
                   <span>
-                    <span className="block text-brand group-hover:underline">{article.author.name}</span>
+                    <span className="block font-medium text-ink group-hover:underline group-hover:underline-offset-4">{article.author.name}</span>
                     {article.author.bio && (
                       <span className="mt-0.5 line-clamp-3 block text-sm text-ink-soft">{article.author.bio}</span>
                     )}
@@ -109,10 +108,18 @@ export function ArticleView({
             )}
             {article.people.length > 0 && (
               <SideCard title={t.articles.peopleMentioned}>
-                <ul className="space-y-6">
+                <ul className="-my-3 divide-y divide-line">
                   {article.people.map((p) => (
                     <li key={p.id}>
-                      <PersonCard person={p} locale={locale} labels={labels} />
+                      <Link href={localePath(locale, `/people/${p.slug}`)} className="group flex items-center gap-3.5 py-3">
+                        <Avatar src={p.photoUrl} name={p.name} size={44} />
+                        <span className="min-w-0">
+                          <span className="block font-medium text-ink group-hover:underline group-hover:underline-offset-4">
+                            {p.name}
+                          </span>
+                          {p.headline && <span className="line-clamp-1 block text-sm text-muted">{p.headline}</span>}
+                        </span>
+                      </Link>
                     </li>
                   ))}
                 </ul>
@@ -120,10 +127,21 @@ export function ArticleView({
             )}
             {article.organizations.length > 0 && (
               <SideCard title={t.articles.organizationsMentioned}>
-                <ul className="space-y-6">
+                <ul className="-my-3 divide-y divide-line">
                   {article.organizations.map((o) => (
                     <li key={o.id}>
-                      <OrganizationCard org={o} locale={locale} labels={labels} />
+                      <Link
+                        href={localePath(locale, `/organizations/${o.slug}`)}
+                        className="group flex items-center gap-3.5 py-3"
+                      >
+                        <Avatar src={o.logoUrl ?? o.coverUrl} name={o.name} size={44} shape="square" />
+                        <span className="min-w-0">
+                          <span className="block font-medium text-ink group-hover:underline group-hover:underline-offset-4">
+                            {o.name}
+                          </span>
+                          {o.tagline && <span className="line-clamp-1 block text-sm text-muted">{o.tagline}</span>}
+                        </span>
+                      </Link>
                     </li>
                   ))}
                 </ul>
@@ -135,7 +153,7 @@ export function ArticleView({
         {article.related.length > 0 && (
           <section className="container-page pt-20">
             <CenteredTitle title={t.articles.related} />
-            <ul className="grid gap-[30px] sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
               {article.related.map((a) => (
                 <li key={a.id}>
                   <ArticleCard article={a} locale={locale} byLabel={t.common.by} />

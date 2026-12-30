@@ -34,13 +34,10 @@ export default async function JourneyPage({ params }: Props) {
         subtitle={journey.description}
         crumbs={[{ href: localePath(locale, "/"), label: t.nav.home }, { label: journey.title }]}
       />
-      <section className="section bg-canvas">
+      <section className="section bg-white">
         <div className="container-page">
-          <h2 className="mb-8 flex items-center gap-3 text-[1.6rem] font-normal text-black">
-            <span
-              className="grid size-11 place-items-center rounded-full text-white"
-              style={{ background: journey.accentColor }}
-            >
+          <h2 className="mb-8 flex items-center gap-3 text-2xl font-semibold tracking-[-0.02em] text-ink">
+            <span className="grid size-10 place-items-center border border-line text-ink">
               <Icon name={journey.icon} className="size-5" />
             </span>
             {t.journey.startHere}
@@ -48,7 +45,7 @@ export default async function JourneyPage({ params }: Props) {
           {guides.length === 0 ? (
             <EmptyState text={t.journey.noGuides} />
           ) : (
-            <ol className="grid gap-[30px] sm:grid-cols-2 lg:grid-cols-3">
+            <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {guides.map((g) => (
                 <li key={g.id}>
                   <GuidanceCard guide={g} locale={locale} reviewedLabel={t.guidance.lastReviewed} />
@@ -56,12 +53,12 @@ export default async function JourneyPage({ params }: Props) {
               ))}
             </ol>
           )}
-          <div className="mt-14 flex flex-col items-start gap-4 rounded-[7px] bg-white p-7 shadow-[var(--shadow-card)] sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-14 flex flex-col items-start gap-4 bg-ink p-8 text-white sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-lg text-black">{t.guidance.applyCta}</h2>
-              <p className="mt-1 text-ink-soft">{t.form.privacy}</p>
+              <h2 className="text-lg font-semibold">{t.guidance.applyCta}</h2>
+              <p className="mt-1 text-white/65">{t.form.privacy}</p>
             </div>
-            <Link href={localePath(locale, `/${journey.key}/form`)} className="btn-primary h-[43px] shrink-0 px-6">
+            <Link href={localePath(locale, `/${journey.key}/form`)} className="btn h-11 shrink-0 border border-white bg-white px-6 text-ink hover:bg-transparent hover:text-white">
               {t.form.title}
             </Link>
           </div>

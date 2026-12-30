@@ -27,7 +27,7 @@ export function Pagination({
   const pages = Array.from({ length: pageCount }, (_, i) => i + 1).filter(
     (p) => p === 1 || p === pageCount || Math.abs(p - page) <= 1,
   );
-  const circle = "grid size-10 place-items-center rounded-full text-[15px] transition";
+  const circle = "grid size-10 place-items-center text-sm tabular-nums transition-colors";
 
   return (
     <nav aria-label="Pagination" className="mt-14 flex flex-wrap items-center justify-center gap-2">
@@ -47,7 +47,7 @@ export function Pagination({
           <Link
             href={href(p)}
             aria-current={p === page ? "page" : undefined}
-            className={`${circle} ${p === page ? "bg-brand text-white" : "bg-white text-ink-soft shadow-[var(--shadow-card)] hover:text-brand"}`}
+            className={`${circle} ${p === page ? "border border-ink bg-ink text-white" : "border border-line bg-white text-ink-soft hover:border-ink hover:text-ink"}`}
           >
             {p}
           </Link>

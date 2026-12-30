@@ -1,30 +1,31 @@
 @import "tailwindcss";
 
-/* Design tokens — one place for colour, type and radius. */
+/* Design tokens — one place for colour, type and radius.
+   Strictly monochrome: black, white and neutral greys. No hue anywhere. */
 @theme {
-  /* Type: Nanum Gothic (ClassyAds) for Latin, Noto Sans Khmer for Khmer script. */
-  --font-sans: var(--font-nanum), var(--font-khmer), ui-sans-serif, system-ui, sans-serif;
+  /* Type: Inter for Latin, Noto Sans Khmer for Khmer script. */
+  --font-sans: var(--font-inter), var(--font-khmer), ui-sans-serif, system-ui, sans-serif;
 
-  /* Colour (ClassyAds palette) */
-  --color-ink: #000000; /* headings */
-  --color-ink-soft: #4d4d4d; /* body text */
-  --color-muted: #666666;
-  --color-line: #e9ecef;
+  --color-ink: #0a0a0a; /* headings, primary text */
+  --color-ink-soft: #404040; /* body text */
+  --color-muted: #737373; /* secondary text */
+  --color-line: #e5e5e5; /* hairlines */
+  --color-line-strong: #0a0a0a;
   --color-surface: #ffffff;
-  --color-canvas: #f8f9fa; /* light section background */
-  --color-pill: #e9ecef; /* category / count pills */
-  --color-brand: #09786a; /* primary teal */
-  --color-brand-strong: #065c51;
-  --color-brand-soft: #e6f2f0;
-  --color-night: #333333; /* footer */
-  --color-gold: #b7791f;
-  --color-success: #15803d;
-  --color-warning: #b45309;
-  --color-danger: #b91c1c;
+  --color-canvas: #f5f5f5; /* alternate section background */
+  --color-pill: #f0f0f0;
+  --color-brand: #0a0a0a; /* "primary" is black */
+  --color-brand-strong: #262626;
+  --color-brand-soft: #f0f0f0;
+  --color-night: #0a0a0a;
+  --color-gold: #525252;
+  --color-success: #262626;
+  --color-warning: #525252;
+  --color-danger: #0a0a0a;
 
-  --radius-card: 7px;
-  --radius-control: 6px;
-  --shadow-card: 0 2px 20px -2px rgb(0 0 0 / 0.1);
+  --radius-card: 2px;
+  --radius-control: 2px;
+  --shadow-card: none;
 }
 
 html {
@@ -32,10 +33,23 @@ html {
 }
 
 body {
-  background: var(--color-canvas);
+  background: var(--color-surface);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
+}
+
+/* Photographs are always shown in black and white on the public site. */
+.mono-media img,
+.mono-media video,
+.mono-media .photo {
+  filter: grayscale(1) contrast(1.05);
+}
+
+::selection {
+  background: #0a0a0a;
+  color: #fff;
 }
 
 /* Khmer script needs more line height to avoid clipped vowel signs. */
@@ -45,34 +59,34 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-brand);
+  outline: 2px solid var(--color-ink);
   outline-offset: 2px;
 }
 
 @utility container-page {
   margin-inline: auto;
   width: 100%;
-  max-width: 71.25rem; /* 1140px, ClassyAds container */
-  padding-inline: 1rem;
+  max-width: 76rem; /* 1216px */
+  padding-inline: 1.25rem;
   @media (width >= 40rem) {
-    padding-inline: 1.5rem;
+    padding-inline: 2rem;
   }
 }
 
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-[var(--radius-control)] px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60;
+  @apply inline-flex items-center justify-center gap-2 rounded-[var(--radius-control)] px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
 }
 @utility btn-primary {
-  @apply btn bg-brand text-white hover:bg-brand-strong;
+  @apply btn border border-ink bg-ink text-white hover:bg-white hover:text-ink;
 }
 @utility btn-secondary {
-  @apply btn border border-line bg-white text-ink hover:bg-canvas;
+  @apply btn border border-ink bg-white text-ink hover:bg-ink hover:text-white;
 }
 @utility btn-danger {
-  @apply btn border border-danger/30 bg-white text-danger hover:bg-danger hover:text-white;
+  @apply btn border border-ink bg-white text-ink underline-offset-2 hover:bg-ink hover:text-white;
 }
 @utility input {
-  @apply block w-full rounded-[var(--radius-control)] border border-[#ced4da] bg-white px-3 py-2 text-sm text-ink-soft placeholder:text-[#888] focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none;
+  @apply block w-full rounded-[var(--radius-control)] border border-[#d4d4d4] bg-white px-3 py-2 text-sm text-ink placeholder:text-[#a3a3a3] focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none;
 }
 @utility label {
   @apply mb-1 block text-sm font-medium text-ink;
@@ -81,14 +95,19 @@ body {
   @apply rounded-[var(--radius-card)] border border-line bg-white;
 }
 
-/* ClassyAds-style elevated card: no border, soft shadow. */
+/* Bordered card; the border darkens on hover where the card is a link. */
 @utility card-elevated {
-  @apply rounded-[var(--radius-card)] bg-white shadow-[var(--shadow-card)];
+  @apply rounded-[var(--radius-card)] border border-line bg-white transition-colors;
 }
 
-/* Grey rounded pill used for categories and counts. */
+/* Small label for categories and counts. */
 @utility pill {
-  @apply inline-flex items-center rounded-full bg-pill px-3.5 py-1 text-xs text-ink;
+  @apply inline-flex items-center rounded-[var(--radius-control)] border border-line px-2 py-0.5 text-[11px] font-medium tracking-[0.06em] text-ink-soft uppercase;
+}
+
+/* Small uppercase label above titles. */
+@utility eyebrow {
+  @apply text-[11px] font-semibold tracking-[0.14em] text-muted uppercase;
 }
 
 /* Full-width section rhythm. */
@@ -98,15 +117,15 @@ body {
 
 /* Long-form text (articles, bios). */
 @utility prose-content {
-  @apply text-[1.0625rem] leading-relaxed text-ink-soft;
+  @apply text-[1.0625rem] leading-[1.75] text-ink-soft;
   & > * + * {
     margin-top: 1.1em;
   }
   & h2 {
-    @apply mt-8 text-xl font-semibold text-ink;
+    @apply mt-10 text-2xl font-semibold tracking-tight text-ink;
   }
   & h3 {
-    @apply mt-6 text-lg font-semibold text-ink;
+    @apply mt-8 text-lg font-semibold text-ink;
   }
   & ul {
     @apply list-disc pl-6;
@@ -115,10 +134,10 @@ body {
     margin-top: 0.35em;
   }
   & blockquote {
-    @apply border-l-4 border-brand/40 pl-4 text-ink italic;
+    @apply border-l-2 border-ink pl-5 text-ink italic;
   }
   & a {
-    @apply text-brand underline underline-offset-2 hover:text-brand-strong;
+    @apply text-ink underline decoration-1 underline-offset-[3px] hover:decoration-2;
   }
 }
 
@@ -134,7 +153,7 @@ body {
   --animate-drift: drift 18s ease-in-out infinite alternate;
   --animate-scroll-cue: scroll-cue 2.2s ease-in-out infinite;
   --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --color-hero-ink: #06221f;
+  --color-hero-ink: #0a0a0a;
 }
 
 @keyframes rise {

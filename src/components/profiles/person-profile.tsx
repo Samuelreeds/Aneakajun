@@ -39,7 +39,7 @@ export function PersonProfileView({ person, locale, t }: { person: PersonProfile
 
       <div className="bg-canvas pb-20">
         <div className="container-page">
-          <section className="card-elevated relative z-10 -mt-8 sm:-mt-12 flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
+          <section className="card-elevated relative z-10 mt-10 sm:mt-12 flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
             <MediaPanel
               src={person.photo?.url ?? null}
               name={person.name}
@@ -110,7 +110,7 @@ export function PersonProfileView({ person, locale, t }: { person: PersonProfile
                           aria-hidden="true"
                           className="absolute top-1.5 -left-[31px] size-3 rounded-full border-2 border-white bg-brand"
                         />
-                        <p className="text-lg text-black">{e.title}</p>
+                        <p className="text-lg text-ink">{e.title}</p>
                         <p className="text-ink-soft">
                           {e.organizationSlug ? (
                             <Link
@@ -141,7 +141,7 @@ export function PersonProfileView({ person, locale, t }: { person: PersonProfile
                           <Icon name="education" className="size-5" />
                         </span>
                         <span>
-                          <span className="block text-lg text-black">{e.institution}</span>
+                          <span className="block text-lg text-ink">{e.institution}</span>
                           <span className="block text-ink-soft">{[e.degree, e.field].filter(Boolean).join(", ")}</span>
                           {(e.startYear || e.endYear) && (
                             <span className="block text-sm text-muted">
@@ -199,7 +199,7 @@ export function PersonProfileView({ person, locale, t }: { person: PersonProfile
                   <ul className="space-y-4">
                     {person.articles.map((a) => (
                       <li key={a.slug}>
-                        <Link href={localePath(locale, `/articles/${a.slug}`)} className="text-black hover:text-brand">
+                        <Link href={localePath(locale, `/articles/${a.slug}`)} className="text-ink hover:text-brand">
                           {a.title}
                         </Link>
                         {a.publishedAt && <p className="text-sm text-muted">{formatDate(a.publishedAt, locale)}</p>}

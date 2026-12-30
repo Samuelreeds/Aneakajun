@@ -44,7 +44,7 @@ export function MainNav({
 
   return (
     <>
-      <nav aria-label="Main" className="hidden flex-1 items-center justify-end gap-0.5 lg:flex">
+      <nav aria-label="Main" className="hidden flex-1 items-center justify-end gap-1 lg:flex">
         {items.map((item) => {
           const active = isActive(pathname, item);
           return (
@@ -52,16 +52,16 @@ export function MainNav({
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`group/link relative flex items-center gap-1.5 px-2.5 py-2 text-[15px] transition-colors xl:px-3 ${
+                className={`group/link relative flex items-center gap-1.5 px-3 py-2 text-sm transition-colors ${
                   active
-                    ? "text-brand on-hero:text-white"
-                    : "text-black hover:text-brand on-hero:text-white/90 on-hero:hover:text-white"
+                    ? "text-ink on-hero:text-white"
+                    : "text-ink-soft hover:text-ink on-hero:text-white/75 on-hero:hover:text-white"
                 }`}
               >
                 {item.label}
                 <span
                   aria-hidden="true"
-                  className={`absolute inset-x-2.5 -bottom-0.5 h-0.5 origin-left rounded-full bg-current transition-transform duration-300 ease-(--ease-out-soft) xl:inset-x-3 ${
+                  className={`absolute inset-x-3 -bottom-px h-px origin-left bg-current transition-transform duration-200 ${
                     active ? "scale-x-100" : "scale-x-0 group-hover/link:scale-x-100"
                   }`}
                 />
@@ -69,12 +69,12 @@ export function MainNav({
             </span>
           );
         })}
-        <span aria-hidden="true" className="mx-2 h-5 w-px bg-line on-hero:bg-white/30" />
+        <span aria-hidden="true" className="mx-3 h-4 w-px bg-line on-hero:bg-white/25" />
         {languageSwitcher}
         {userMenu}
         <Link
           href={cta.href}
-          className="btn-primary ml-3 h-[39px] px-5 text-[15px] font-normal shadow-sm transition hover:-translate-y-px hover:shadow-md active:translate-y-0 on-hero:bg-white on-hero:text-hero-ink on-hero:hover:bg-white/90"
+          className="btn-primary ml-4 h-9 px-4 on-hero:border-white on-hero:bg-white on-hero:text-ink on-hero:hover:bg-transparent on-hero:hover:text-white"
         >
           <Icon name="search" className="size-4" />
           {cta.label}
@@ -83,7 +83,7 @@ export function MainNav({
 
       <button
         type="button"
-        className="grid size-10 place-items-center rounded-[var(--radius-control)] text-black transition hover:bg-black/5 on-hero:text-white on-hero:hover:bg-white/10 lg:hidden"
+        className="grid size-10 place-items-center text-ink transition hover:bg-black/5 on-hero:text-white on-hero:hover:bg-white/10 lg:hidden"
         aria-expanded={open}
         aria-controls="mobile-nav"
         aria-label={open ? labels.close : labels.menu}
@@ -111,7 +111,7 @@ export function MainNav({
         <div
           aria-hidden="true"
           onClick={() => setOpen(false)}
-          className="fixed inset-0 -z-10 bg-black/40 backdrop-blur-xs transition-opacity duration-200 lg:hidden"
+          className="fixed inset-0 -z-10 bg-black/40 transition-opacity duration-200 lg:hidden"
         />
       )}
 
@@ -121,8 +121,8 @@ export function MainNav({
         data-overlay={open ? "true" : "false"}
         inert={!open}
         aria-hidden={!open}
-        className={`absolute inset-x-0 top-full z-40 mt-2 origin-top rounded-[7px] bg-white p-4 shadow-[var(--shadow-card)] transition duration-200 ease-(--ease-out-soft) lg:hidden ${
-          open ? "visible translate-y-0 scale-100 opacity-100" : "invisible -translate-y-2 scale-[0.98] opacity-0"
+        className={`absolute inset-x-0 top-full z-40 border-b border-line bg-white px-5 pt-2 pb-5 transition duration-150 lg:hidden ${
+          open ? "visible opacity-100" : "invisible opacity-0"
         }`}
       >
         <nav aria-label="Mobile" className="flex flex-col">
@@ -131,14 +131,14 @@ export function MainNav({
               key={item.href}
               href={item.href}
               aria-current={isActive(pathname, item) ? "page" : undefined}
-              className={`flex items-center justify-between border-b border-line px-1 py-3 text-base last:border-0 ${isActive(pathname, item) ? "text-brand" : "text-black"}`}
+              className={`flex items-center justify-between border-b border-line py-3.5 text-base ${isActive(pathname, item) ? "font-semibold text-ink" : "text-ink-soft"}`}
             >
               {item.label}
               <Icon name="arrowRight" className="size-4 text-muted" />
             </Link>
           ))}
         </nav>
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           {languageSwitcher}
           {userMenu}
           <Link href={cta.href} className="btn-primary px-5">

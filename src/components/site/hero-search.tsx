@@ -5,8 +5,8 @@ import { SuggestInput } from "./suggest-input";
 type Option = { value: string; label: string };
 
 /**
- * ClassyAds search bar: keyword · location · category · Search, on a
- * translucent panel. A plain GET form to the search page (works without JS).
+ * Search bar: keyword · location · category · Search, joined into one ruled
+ * control. A plain GET form to the search page (works without JS).
  */
 export function HeroSearch({
   action,
@@ -37,7 +37,7 @@ export function HeroSearch({
       method="get"
       action={action}
       role="search"
-      className="mx-auto grid max-w-[1110px] gap-3 rounded-[7px] bg-white/30 p-4 backdrop-blur-[2px] sm:p-5 md:grid-cols-[1.4fr_1fr_1fr_auto] md:gap-[30px]"
+      className="grid gap-px border border-ink bg-ink md:grid-cols-[1.6fr_1fr_1fr_auto]"
     >
       <label className="sr-only" htmlFor="hero-q">
         {labels.keyword}
@@ -48,10 +48,10 @@ export function HeroSearch({
         placeholder={labels.keyword}
         typeLabels={typeLabels}
         defaultValue={defaults.q}
-        className="h-[43px] text-base"
+        className="h-14 rounded-none border-0 px-5 text-base focus:ring-0"
       />
 
-      <div className="relative">
+      <div className="relative bg-white">
         <label className="sr-only" htmlFor="hero-location">
           {labels.location}
         </label>
@@ -59,7 +59,7 @@ export function HeroSearch({
           id="hero-location"
           name="location"
           defaultValue={defaults.location ?? ""}
-          className="input h-[43px] appearance-none pr-10 text-base"
+          className="input h-14 appearance-none rounded-none border-0 px-5 pr-10 text-base focus:ring-0"
         >
           <option value="">{labels.allLocations}</option>
           {locations.map((o) => (
@@ -70,11 +70,11 @@ export function HeroSearch({
         </select>
         <Icon
           name="chevronDown"
-          className="pointer-events-none absolute top-1/2 right-3 size-5 -translate-y-1/2 text-[#4d4d4d]"
+          className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-muted"
         />
       </div>
 
-      <div className="relative">
+      <div className="relative bg-white">
         <label className="sr-only" htmlFor="hero-category">
           {labels.category}
         </label>
@@ -82,7 +82,7 @@ export function HeroSearch({
           id="hero-category"
           name="category"
           defaultValue={defaults.category ?? ""}
-          className="input h-[43px] appearance-none pr-10 text-base"
+          className="input h-14 appearance-none rounded-none border-0 px-5 pr-10 text-base focus:ring-0"
         >
           <option value="">{labels.allCategories}</option>
           {categories.map((o) => (
@@ -93,11 +93,11 @@ export function HeroSearch({
         </select>
         <Icon
           name="chevronDown"
-          className="pointer-events-none absolute top-1/2 right-3 size-5 -translate-y-1/2 text-[#4d4d4d]"
+          className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-muted"
         />
       </div>
 
-      <button type="submit" className="btn-primary h-[43px] px-8 text-base font-normal md:px-10">
+      <button type="submit" className="btn h-14 rounded-none bg-ink px-8 text-[15px] font-semibold text-white transition-colors hover:bg-brand-strong md:px-10">
         {labels.search}
       </button>
     </form>

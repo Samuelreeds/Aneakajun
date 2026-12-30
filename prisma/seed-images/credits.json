@@ -1,0 +1,114 @@
+{
+  "hero": {
+    "file": "Angkor Wat with its reflection (cropped).jpg",
+    "author": "Satdeep Gill",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Angkor_Wat_with_its_reflection_(cropped).jpg"
+  },
+  "a-solar": {
+    "file": "Power lines in Stueng Hav District.jpg",
+    "author": "Dmitry Makeev",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Power_lines_in_Stueng_Hav_District.jpg"
+  },
+  "a-apsara": {
+    "file": "Featured Apsara Dancers Siem Reap 20091118 01.jpg",
+    "author": "Viguent",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Featured_Apsara_Dancers_Siem_Reap_20091118_01.jpg"
+  },
+  "a-returnees": {
+    "file": "2016 Phnom Penh, Skwer-park w centrum miasta.jpg",
+    "author": "Marcin Konsek",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2016_Phnom_Penh%2C_Skwer-park_w_centrum_miasta.jpg"
+  },
+  "a-startup": {
+    "file": "2016 Phnom Penh, Plac w centrum miasta pomiędzy Muzeum Narodowym a Pałacem Królewskim.jpg",
+    "author": "Marcin Konsek",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2016_Phnom_Penh%2C_Plac_w_centrum_miasta_pomi%C4%99dzy_Muzeum_Narodowym_a_Pa%C5%82acem_Kr%C3%B3lewskim.jpg"
+  },
+  "a-rice": {
+    "file": "Cambodia. Water buffaloes.jpg",
+    "author": "Dmitry Makeev",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Cambodia._Water_buffaloes.jpg"
+  },
+  "a-health": {
+    "file": "Cambodia - fishermen village.jpg",
+    "author": "Dmitry Makeev",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Cambodia_-_fishermen_village.jpg"
+  },
+  "a-code": {
+    "file": "Floating school at Tonle Sap.jpg",
+    "author": "RoadTripWarrior",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:Floating_school_at_Tonle_Sap.jpg"
+  },
+  "o-solar": {
+    "file": "Roads to Stueng Hav District.jpg",
+    "author": "Dmitry Makeev",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Roads_to_Stueng_Hav_District.jpg"
+  },
+  "o-academy": {
+    "file": "2016 Phnom Penh, Rzeka w centrum miasta.jpg",
+    "author": "Marcin Konsek",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2016_Phnom_Penh%2C_Rzeka_w_centrum_miasta.jpg"
+  },
+  "o-apsara": {
+    "file": "Featured dancer with younger supporting dancers Siem Reap 20091118 04.jpg",
+    "author": "Viguent",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Featured_dancer_with_younger_supporting_dancers_Siem_Reap_20091118_04.jpg"
+  },
+  "o-rice": {
+    "file": "Cambodia. Water buffaloes.jpg",
+    "author": "Dmitry Makeev",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Cambodia._Water_buffaloes.jpg"
+  },
+  "o-health": {
+    "file": "Old pier in Stueng Hav District.jpg",
+    "author": "Dmitry Makeev",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Old_pier_in_Stueng_Hav_District.jpg"
+  },
+  "o-pay": {
+    "file": "2016 Phnom Penh, Pałac Królewski, Pawilon Chanchhaya (02).jpg",
+    "author": "Marcin Konsek",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2016_Phnom_Penh%2C_Pa%C5%82ac_Kr%C3%B3lewski%2C_Pawilon_Chanchhaya_(02).jpg"
+  },
+  "o-diaspora": {
+    "file": "2016 Phnom Penh, Pałac Królewski, Srebrna Pagoda (02).jpg",
+    "author": "Marcin Konsek",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2016_Phnom_Penh%2C_Pa%C5%82ac_Kr%C3%B3lewski%2C_Srebrna_Pagoda_(02).jpg"
+  },
+  "o-bright": {
+    "file": "Floating village on the Tonlé Sap 3.jpg",
+    "author": "Christophe95",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Floating_village_on_the_Tonl%C3%A9_Sap_3.jpg"
+  }
+}

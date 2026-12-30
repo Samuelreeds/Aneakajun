@@ -22,6 +22,7 @@ export type OrganizationCardData = {
   name: string;
   tagline: string | null;
   logoUrl: string | null;
+  coverUrl: string | null;
   location: TaxonomyLabel | null;
   industry: TaxonomyLabel | null;
 };
@@ -29,6 +30,7 @@ export type OrganizationCardData = {
 const cardInclude = {
   translations: true,
   logo: { select: { url: true } },
+  cover: { select: { url: true } },
   location: true,
   industry: true,
 } satisfies Prisma.OrganizationInclude;
@@ -43,6 +45,7 @@ export function toOrganizationCard(o: CardRow, locale: Locale): OrganizationCard
     name: t?.name ?? o.slug,
     tagline: t?.tagline ?? null,
     logoUrl: o.logo?.url ?? null,
+    coverUrl: o.cover?.url ?? null,
     location: label(o.location, locale),
     industry: label(o.industry, locale),
   };

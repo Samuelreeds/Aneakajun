@@ -129,7 +129,7 @@ export async function getArticle(where: { slug: string } | { id: string }, local
         where: { organization: published },
         include: {
           organization: {
-            include: { translations: true, logo: { select: { url: true } }, location: true, industry: true },
+            include: { translations: true, logo: { select: { url: true } }, cover: { select: { url: true } }, location: true, industry: true },
           },
         },
       },

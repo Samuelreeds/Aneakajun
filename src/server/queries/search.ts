@@ -60,7 +60,7 @@ export async function globalSearch(
     }),
     prisma.organization.findMany({
       where: { id: { in: pick("organization") } },
-      include: { translations: true, logo: { select: { url: true } }, location: true, industry: true },
+      include: { translations: true, logo: { select: { url: true } }, cover: { select: { url: true } }, location: true, industry: true },
     }),
     prisma.article.findMany({
       where: { id: { in: pick("article") } },

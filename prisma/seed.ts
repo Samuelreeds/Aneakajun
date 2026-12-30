@@ -7,6 +7,8 @@
  * Refuses to run with NODE_ENV=production or against a non-local database
  * (override the latter only with SEED_ALLOW_REMOTE=1, never for production).
  */
+import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
+import path from "node:path";
 import { PrismaClient, type Locale } from "@prisma/client";
 import { hashPassword } from "../src/lib/auth/password.ts";
 import { PERMISSIONS, ROLE_DEFINITIONS, type RoleKey } from "../src/lib/auth/permissions.ts";
@@ -411,6 +413,62 @@ async function seedJourneys(creatorId: string) {
   await prisma.homepageSettings.upsert({ where: { id: 1 }, create: { id: 1, ...HOMEPAGE }, update: HOMEPAGE });
 }
 
+
+/** Sample photos (Wikimedia Commons, see docs/IMAGE_CREDITS.md) for article covers and organization images. */
+const SEED_IMAGES: { key: string; target: "article" | "organization"; slug: string }[] = [
+  { key: "a-solar", target: "article", slug: "how-mekong-solar-is-lighting-up-rural-cambodia" },
+  { key: "a-apsara", target: "article", slug: "keeping-apsara-alive-sreymom-pich" },
+  { key: "a-returnees", target: "article", slug: "coming-home-returnees-in-phnom-penh" },
+  { key: "a-startup", target: "article", slug: "guide-to-cambodias-startup-ecosystem" },
+  { key: "a-rice", target: "article", slug: "climate-smart-rice-lessons-from-battambang" },
+  { key: "a-health", target: "article", slug: "village-health-volunteers-on-the-front-line" },
+  { key: "a-code", target: "article", slug: "teaching-code-in-khmer" },
+  { key: "o-solar", target: "organization", slug: "mekong-solar" },
+  { key: "o-academy", target: "organization", slug: "khmercode-academy" },
+  { key: "o-apsara", target: "organization", slug: "apsara-arts-collective" },
+  { key: "o-rice", target: "organization", slug: "golden-rice-research-center" },
+  { key: "o-health", target: "organization", slug: "healthy-villages-cambodia" },
+  { key: "o-pay", target: "organization", slug: "riel-pay" },
+  { key: "o-diaspora", target: "organization", slug: "cambodian-diaspora-network" },
+  { key: "o-bright", target: "organization", slug: "bright-futures-learning-center" },
+];
+
+async function seedImages() {
+  const dir = path.resolve(import.meta.dirname, "seed-images");
+  if (!existsSync(path.join(dir, "credits.json"))) return;
+  const credits = JSON.parse(readFileSync(path.join(dir, "credits.json"), "utf8")) as Record<
+    string,
+    { file: string; author: string; license: string }
+  >;
+  const storageRoot = path.resolve(process.cwd(), process.env.STORAGE_DIR || "storage/uploads");
+  mkdirSync(path.join(storageRoot, "seed"), { recursive: true });
+  for (const img of SEED_IMAGES) {
+    const src = path.join(dir, img.key + ".jpg");
+    if (!existsSync(src)) continue;
+    const storageKey = `seed/${img.key}.jpg`;
+    copyFileSync(src, path.join(storageRoot, storageKey));
+    const c = credits[img.key];
+    const alt = c ? `Photo: ${c.file.replace(/\.[a-z]+$/i, "")} (${c.license}, Wikimedia Commons)` : null;
+    const media = await prisma.media.upsert({
+      where: { storageKey },
+      create: {
+        storageKey,
+        url: `/media/${storageKey}`,
+        originalName: c?.file ?? img.key + ".jpg",
+        mimeType: "image/jpeg",
+        sizeBytes: statSync(src).size,
+        altText: alt,
+      },
+      update: { sizeBytes: statSync(src).size, altText: alt },
+    });
+    if (img.target === "article") {
+      await prisma.article.updateMany({ where: { slug: img.slug }, data: { featuredImageId: media.id } });
+    } else {
+      await prisma.organization.updateMany({ where: { slug: img.slug }, data: { coverId: media.id } });
+    }
+  }
+}
+
 async function main() {
   assertDevelopmentDatabase();
   await seedAccessControl();
@@ -420,6 +478,7 @@ async function main() {
   await seedPeople(l, creator.id);
   await seedOrganizations(l, creator.id);
   await seedArticles(l, creator.id);
+  await seedImages();
   await seedSettings();
   await seedJourneys(creator.id);
 

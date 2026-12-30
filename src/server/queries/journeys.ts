@@ -249,11 +249,33 @@ export function parseResources(raw: unknown): RawResource[] {
     .slice(0, 24);
 }
 
+/** Stored (or draft) homepage settings, as the fields the homepage reads. */
+export type HomepageRow = {
+  heroPrefix?: string | null;
+  heroPrefixKm?: string | null;
+  heroSuffix?: string | null;
+  heroSuffixKm?: string | null;
+  heroSubtitle?: string | null;
+  heroSubtitleKm?: string | null;
+  ctaLabel?: string | null;
+  ctaLabelKm?: string | null;
+  heroVideo?: { url: string } | null;
+  heroImage?: { url: string } | null;
+  sections?: unknown;
+  resources?: unknown;
+};
+
+export type HomepageData = ReturnType<typeof homepageFromRow>;
+
 export const getHomepage = cache(async (locale: Locale) => {
   const h = await prisma.homepageSettings.findUnique({
     where: { id: 1 },
     include: { heroVideo: { select: { url: true } }, heroImage: { select: { url: true } } },
   });
+  return homepageFromRow(h, locale);
+});
+
+export function homepageFromRow(h: HomepageRow | null | undefined, locale: Locale) {
   const f = (en: string | null | undefined, km: string | null | undefined, fallback = "") =>
     localizedField(en, km, locale) ?? fallback;
   return {
@@ -270,7 +292,7 @@ export const getHomepage = cache(async (locale: Locale) => {
       description: f(r.description, r.descriptionKm) || null,
     })),
   };
-});
+}
 
 /* ─────────── Forms ─────────── */
 

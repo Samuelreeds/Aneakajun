@@ -68,8 +68,15 @@ export function TextArea({
   onChange,
   rows = 4,
   lang,
+  placeholder,
   ...base
-}: Base & { value: string | null | undefined; onChange: (v: string) => void; rows?: number; lang?: string }) {
+}: Base & {
+  value: string | null | undefined;
+  onChange: (v: string) => void;
+  rows?: number;
+  lang?: string;
+  placeholder?: string;
+}) {
   const id = useId();
   return (
     <FieldShell id={id} {...base}>
@@ -77,6 +84,7 @@ export function TextArea({
         id={id}
         rows={rows}
         lang={lang}
+        placeholder={placeholder}
         value={value ?? ""}
         onChange={(e) => onChange(e.target.value)}
         aria-invalid={base.error ? true : undefined}

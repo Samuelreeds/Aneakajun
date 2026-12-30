@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { localePath, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
+import type { Storefront } from "@/lib/storefront";
+import { getStorefront } from "@/server/queries/storefront";
 import { HeaderFrame } from "./header-frame";
 import { LanguageSwitcher } from "./language-switcher";
 import { MainNav } from "./main-nav";
@@ -19,16 +21,34 @@ export function Wordmark({ name, className = "" }: { name: string; className?: s
 }
 
 /** Fixed header: transparent over the home hero, a white bar elsewhere. */
-export function SiteHeader({ locale, t, siteName }: { locale: Locale; t: Dictionary; siteName: string }) {
-  const items = [
-    { href: localePath(locale, "/people"), label: t.nav.people },
-    { href: localePath(locale, "/organizations"), label: t.nav.organizations },
-    { href: localePath(locale, "/articles"), label: t.nav.articles },
-    { href: localePath(locale, "/about"), label: t.nav.about },
-  ];
+export async function SiteHeader({
+  locale,
+  t,
+  siteName,
+  storefront,
+  forceHome,
+}: {
+  locale: Locale;
+  t: Dictionary;
+  siteName: string;
+  /** Unsaved settings for the admin preview; defaults to the saved ones. */
+  storefront?: Storefront;
+  forceHome?: boolean;
+}) {
+  const sf = storefront ?? (await getStorefront(locale));
+  const items = (
+    [
+      ["header.people", "/people"],
+      ["header.organizations", "/organizations"],
+      ["header.articles", "/articles"],
+      ["header.about", "/about"],
+    ] as const
+  )
+    .filter(([key]) => sf.show(key))
+    .map(([key, path]) => ({ href: localePath(locale, path), label: sf.t(key) }));
 
   return (
-    <HeaderFrame>
+    <HeaderFrame forceHome={forceHome}>
       <Link
         href={localePath(locale, "/")}
         aria-label={siteName}
@@ -40,12 +60,18 @@ export function SiteHeader({ locale, t, siteName }: { locale: Locale; t: Diction
         items={items}
         labels={{ menu: t.common.menu, close: t.common.closeMenu }}
         languageSwitcher={
-          <Suspense>
-            <LanguageSwitcher locale={locale} label={t.common.language} />
-          </Suspense>
+          sf.show("header.language") ? (
+            <Suspense>
+              <LanguageSwitcher locale={locale} label={t.common.language} />
+            </Suspense>
+          ) : null
         }
-        userMenu={<UserMenu labels={{ signIn: t.auth.signIn, signOut: t.auth.signOut, admin: t.auth.admin }} />}
-        cta={{ href: localePath(locale, "/search"), label: t.nav.search }}
+        userMenu={
+          sf.show("header.signIn") ? (
+            <UserMenu labels={{ signIn: t.auth.signIn, signOut: t.auth.signOut, admin: t.auth.admin }} />
+          ) : null
+        }
+        cta={sf.show("header.search") ? { href: localePath(locale, "/search"), label: sf.t("header.search") } : null}
       />
     </HeaderFrame>
   );

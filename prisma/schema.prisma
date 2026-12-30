@@ -874,5 +874,9 @@ model HomepageSettings {
   sections       Json?
   /// Useful resources: [{ title, titleKm?, url, description?, descriptionKm? }]
   resources      Json?
+  /// Storefront controls: { text: { [key]: { en?, km? } }, show: { [key]: boolean } } (see src/lib/storefront.ts)
+  content        Json?
+  /// Unsaved storefront edits shown only in the admin preview; cleared on save.
+  draft          Json?
   updatedAt      DateTime @updatedAt
 }

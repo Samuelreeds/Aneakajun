@@ -24,7 +24,7 @@ export function MainNav({
   labels: { menu: string; close: string };
   languageSwitcher: React.ReactNode;
   userMenu?: React.ReactNode;
-  cta: { href: string; label: string };
+  cta: { href: string; label: string } | null;
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -69,16 +69,20 @@ export function MainNav({
             </span>
           );
         })}
-        <span aria-hidden="true" className="mx-3 h-4 w-px bg-line on-hero:bg-white/25" />
+        {(languageSwitcher || userMenu || cta) && items.length > 0 && (
+          <span aria-hidden="true" className="mx-3 h-4 w-px bg-line on-hero:bg-white/25" />
+        )}
         {languageSwitcher}
         {userMenu}
-        <Link
-          href={cta.href}
-          className="btn-primary ml-4 h-9 px-4 on-hero:border-white on-hero:bg-white on-hero:text-ink on-hero:hover:bg-transparent on-hero:hover:text-white"
-        >
-          <Icon name="search" className="size-4" />
-          {cta.label}
-        </Link>
+        {cta && (
+          <Link
+            href={cta.href}
+            className="btn-primary ml-4 h-9 px-4 on-hero:border-white on-hero:bg-white on-hero:text-ink on-hero:hover:bg-transparent on-hero:hover:text-white"
+          >
+            <Icon name="search" className="size-4" />
+            {cta.label}
+          </Link>
+        )}
       </nav>
 
       <button
@@ -141,10 +145,12 @@ export function MainNav({
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           {languageSwitcher}
           {userMenu}
-          <Link href={cta.href} className="btn-primary px-5">
-            <Icon name="search" className="size-4" />
-            {cta.label}
-          </Link>
+          {cta && (
+            <Link href={cta.href} className="btn-primary px-5">
+              <Icon name="search" className="size-4" />
+              {cta.label}
+            </Link>
+          )}
         </div>
       </div>
     </>

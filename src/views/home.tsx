@@ -27,6 +27,9 @@ import {
   getLocalizedSettings,
   locationOptions,
 } from "@/server/queries/taxonomy";
+import type { Storefront } from "@/lib/storefront";
+import type { HomepageData } from "@/server/queries/journeys";
+import { getStorefront } from "@/server/queries/storefront";
 import { resolveLocale } from "./locale";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -42,7 +45,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-export default async function HomePage({ params }: Props) {
+/**
+ * `preview` renders unsaved storefront settings (admin live preview) instead of
+ * the saved ones; `preview.only` renders just one area ("hero" or a section key).
+ */
+export default async function HomePage({
+  params,
+  preview,
+}: Props & { preview?: { homepage: HomepageData; storefront: Storefront; only?: string } }) {
   const locale = await resolveLocale(params);
   const t = getDictionary(locale);
   const [
@@ -69,11 +79,12 @@ export default async function HomePage({ params }: Props) {
     getRecentOrganizations(locale, 3),
     locationOptions(locale),
     categoryOptions("INDUSTRY", locale),
-    getHomepage(locale),
+    preview ? preview.homepage : getHomepage(locale),
     getJourneys(locale),
     getFeaturedGuidance(locale, 6),
     getHomeStats(),
   ]);
+  const sf = preview?.storefront ?? (await getStorefront(locale));
   const labels = cardLabels(t);
   // Interleave recent people and organizations for the "Trending Today"-style grid.
   const recent = recentPeople.flatMap((p, i) => [
@@ -97,9 +108,9 @@ export default async function HomePage({ params }: Props) {
       <section key="journeys" id="explore" className="section scroll-mt-24 bg-white">
         <div className="container-page">
           <SectionHeading
-            eyebrow={t.journey.startHere}
-            title={t.journey.explore}
-            subtitle={t.journey.exploreSub}
+            eyebrow={sf.t("journeys.eyebrow")}
+            title={sf.t("journeys.title")}
+            subtitle={sf.t("journeys.subtitle")}
           />
           <div className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
             {journeys.map((j, i) => (
@@ -113,20 +124,22 @@ export default async function HomePage({ params }: Props) {
               />
             ))}
           </div>
-          <div className="mt-12 sm:mt-16">
-            <ul aria-label={t.journey.statsTitle} className="grid grid-cols-2 border-t border-ink sm:grid-cols-4">
-              {statItems.map((st) => (
-                <li key={st.label} className="py-6 pr-4">
-                  <span className="min-w-0">
-                    <span className="block text-4xl font-semibold tracking-[-0.03em] text-ink tabular-nums sm:text-5xl sm:leading-none">
-                      {fmt.format(st.n)}
+          {sf.show("journeys.stats") && (
+            <div className="mt-12 sm:mt-16">
+              <ul aria-label={t.journey.statsTitle} className="grid grid-cols-2 border-t border-ink sm:grid-cols-4">
+                {statItems.map((st) => (
+                  <li key={st.label} className="py-6 pr-4">
+                    <span className="min-w-0">
+                      <span className="block text-4xl font-semibold tracking-[-0.03em] text-ink tabular-nums sm:text-5xl sm:leading-none">
+                        {fmt.format(st.n)}
+                      </span>
+                      <span className="mt-3 block truncate text-sm text-muted">{st.label}</span>
                     </span>
-                    <span className="mt-3 block truncate text-sm text-muted">{st.label}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       </section>
     ),
@@ -134,18 +147,18 @@ export default async function HomePage({ params }: Props) {
       <section key="guidance" id="guidance" className="section scroll-mt-24 border-t border-line bg-canvas">
         <div className="container-page">
           <SectionHeading
-            eyebrow={t.journey.guides}
-            title={t.journey.popularGuidance}
-            subtitle={t.journey.popularGuidanceSub}
+            eyebrow={sf.t("guidance.eyebrow")}
+            title={sf.t("guidance.title")}
+            subtitle={sf.t("guidance.subtitle")}
           />
-          <div className="grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
+          <div className={`grid gap-10 lg:gap-14 ${sf.show("guidance.list") ? "lg:grid-cols-[1.15fr_1fr]" : ""}`}>
             <GuidanceSpotlight
               guide={lead}
               locale={locale}
               featuredLabel={t.journey.featured}
               readLabel={t.journey.readGuide}
             />
-            {moreGuides.length > 0 && (
+            {moreGuides.length > 0 && sf.show("guidance.list") && (
               <ol className="grid content-start">
                 {moreGuides.map((g, i) => (
                   <li key={g.id}>
@@ -163,45 +176,49 @@ export default async function HomePage({ params }: Props) {
         <section className="border-t border-line bg-white pt-16 pb-14 sm:pt-24 sm:pb-16">
           <div className="container-page">
             <SectionHeading
-              eyebrow={t.nav.search}
-              title={t.journey.discover}
-              subtitle={t.journey.discoverSub}
+              eyebrow={sf.t("directory.eyebrow")}
+              title={sf.t("directory.title")}
+              subtitle={sf.t("directory.subtitle")}
             />
-            <HeroSearch
-              action={localePath(locale, "/search")}
-              locale={locale}
-              typeLabels={{
-                person: t.search.typePerson,
-                organization: t.search.typeOrganization,
-                article: t.search.typeArticle,
-              }}
-              locations={locations}
-              categories={industries}
-              labels={{
-                keyword: t.common.keyword,
-                location: t.common.location,
-                allLocations: t.common.allLocations,
-                allCategories: t.common.allCategories,
-                category: t.common.category,
-                search: t.common.search,
-              }}
-            />
+            {sf.show("directory.search") && (
+              <HeroSearch
+                action={localePath(locale, "/search")}
+                locale={locale}
+                typeLabels={{
+                  person: t.search.typePerson,
+                  organization: t.search.typeOrganization,
+                  article: t.search.typeArticle,
+                }}
+                locations={locations}
+                categories={industries}
+                labels={{
+                  keyword: t.common.keyword,
+                  location: t.common.location,
+                  allLocations: t.common.allLocations,
+                  allCategories: t.common.allCategories,
+                  category: t.common.category,
+                  search: t.common.search,
+                }}
+              />
+            )}
           </div>
         </section>
         <div className="bg-white pb-16 sm:pb-24">
-          <CategoryStrip
-            label={t.home.browseCategories}
-            items={categories.map((c) => ({ ...c, href: localePath(locale, `/search?category=${c.slug}`) }))}
-          />
+          {sf.show("directory.categories") && (
+            <CategoryStrip
+              label={sf.t("directory.categories")}
+              items={categories.map((c) => ({ ...c, href: localePath(locale, `/search?category=${c.slug}`) }))}
+            />
+          )}
 
-          {people.length > 0 && (
+          {people.length > 0 && sf.show("directory.people") && (
             <section className="container-page border-t border-line pt-16 mt-16 sm:mt-20 sm:pt-20">
               <SectionHeading
                 eyebrow={t.nav.people}
-                title={t.home.featuredPeople}
+                title={sf.t("directory.people")}
                 link={{ href: localePath(locale, "/people"), label: t.common.viewAll }}
               />
-              <Carousel label={t.home.featuredPeople}>
+              <Carousel label={sf.t("directory.people")}>
                 {people.map((p) => (
                   <CarouselItem key={p.id}>
                     <PersonCard person={p} locale={locale} labels={labels} />
@@ -212,13 +229,13 @@ export default async function HomePage({ params }: Props) {
           )}
         </div>
 
-        {orgs.length > 0 && (
+        {orgs.length > 0 && sf.show("directory.organizations") && (
           <section className="section border-t border-line bg-canvas">
             <div className="container-page">
               <SectionHeading
                 eyebrow={t.nav.organizations}
-                title={t.home.featuredOrganizations}
-                subtitle={t.home.featuredOrganizationsSub}
+                title={sf.t("directory.organizations")}
+                subtitle={sf.t("directory.organizationsSub")}
                 link={{ href: localePath(locale, "/organizations"), label: t.common.viewAll }}
               />
               <ul
@@ -234,10 +251,10 @@ export default async function HomePage({ params }: Props) {
           </section>
         )}
 
-        {recent.length > 0 && (
+        {recent.length > 0 && sf.show("directory.recent") && (
           <section className="section border-t border-line bg-white">
             <div className="container-page">
-              <SectionHeading eyebrow={t.journey.discover} title={t.home.recentlyAdded} />
+              <SectionHeading eyebrow={sf.t("directory.title")} title={sf.t("directory.recent")} />
               <ul className="grid gap-4 lg:grid-cols-2">
                 {recent.map((item) => (
                   <li key={`${item.type}-${item.data.id}`}>
@@ -254,10 +271,10 @@ export default async function HomePage({ params }: Props) {
       <section key="articles" className="section border-t border-line bg-white">
         <div className="container-page">
           <SectionHeading
-            eyebrow={t.nav.articles}
-            title={t.home.latestArticles}
-            subtitle={t.home.latestArticlesSub}
-            link={{ href: localePath(locale, "/articles"), label: t.home.viewAllArticles }}
+            eyebrow={sf.t("articles.eyebrow")}
+            title={sf.t("articles.title")}
+            subtitle={sf.t("articles.subtitle")}
+            link={{ href: localePath(locale, "/articles"), label: sf.t("articles.link") }}
           />
           <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {articles.map((a) => (
@@ -273,9 +290,9 @@ export default async function HomePage({ params }: Props) {
       <section key="resources" className="section border-t border-line bg-canvas">
         <div className="container-page">
           <SectionHeading
-            eyebrow={t.journey.officialSource}
-            title={t.journey.resources}
-            subtitle={t.journey.resourcesSub}
+            eyebrow={sf.t("resources.eyebrow")}
+            title={sf.t("resources.title")}
+            subtitle={sf.t("resources.subtitle")}
           />
           <ul className="grid border-t border-l border-line sm:grid-cols-2 lg:grid-cols-3">
             {home.resources.map((r) => {
@@ -298,11 +315,11 @@ export default async function HomePage({ params }: Props) {
                         className="size-4 shrink-0 -rotate-45 text-muted transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white"
                       />
                     </span>
-                    <span className="mt-8 block text-[17px] leading-snug font-semibold">
-                      {r.title}
-                    </span>
+                    <span className="mt-8 block text-[17px] leading-snug font-semibold">{r.title}</span>
                     {r.description && (
-                      <span className="mt-2 block text-[15px] leading-relaxed text-ink-soft group-hover:text-white/70">{r.description}</span>
+                      <span className="mt-2 block text-[15px] leading-relaxed text-ink-soft group-hover:text-white/70">
+                        {r.description}
+                      </span>
                     )}
                     <span className="sr-only"> ({t.journey.visitSite})</span>
                   </a>
@@ -316,27 +333,29 @@ export default async function HomePage({ params }: Props) {
     cta: (
       <div key="cta">
         <CtaBand
-          title={t.home.ctaTitle}
-          text={t.home.ctaText}
+          title={sf.t("cta.title")}
+          text={sf.t("cta.text")}
           action={
-            settings.contactEmail
-              ? { href: `mailto:${settings.contactEmail}`, label: t.home.ctaButton }
-              : { href: localePath(locale, "/about"), label: t.home.ctaButton }
+            !sf.show("cta.button")
+              ? null
+              : settings.contactEmail
+                ? { href: `mailto:${settings.contactEmail}`, label: sf.t("cta.button") }
+                : { href: localePath(locale, "/about"), label: sf.t("cta.button") }
           }
         />
       </div>
     ),
   };
 
-  return (
-    <>
+  const hero = (
+    <div data-sf="hero">
       <JourneyHero
         prefix={home.heroPrefix}
         suffix={home.heroSuffix}
-        subtitle={home.heroSubtitle}
-        ctaLabel={home.ctaLabel}
+        subtitle={sf.show("hero.subtitle") ? home.heroSubtitle : null}
+        ctaLabel={sf.show("hero.cta") ? home.ctaLabel : null}
         chooseLabel={t.journey.choose}
-        scrollLabel={t.journey.scroll}
+        scrollLabel={sf.show("hero.scroll") ? sf.t("hero.scroll") : null}
         videoUrl={home.heroVideoUrl}
         imageUrl={home.heroImageUrl}
         journeys={journeys.map((j) => ({
@@ -350,8 +369,25 @@ export default async function HomePage({ params }: Props) {
           href: localePath(locale, `/${j.key}`),
         }))}
       />
+    </div>
+  );
+
+  const only = preview?.only;
+  if (only) {
+    if (only === "hero") return hero;
+    const block = only in blocks ? blocks[only as HomeSectionKey] : null;
+    return block || <p className="container-page py-16 text-sm text-muted">Nothing to show here yet.</p>;
+  }
+
+  return (
+    <>
+      {hero}
       <div id="main-content" className="scroll-mt-20">
-        {enabled.map((s) => blocks[s.key])}
+        {enabled.map((s) => (
+          <div key={s.key} data-sf={s.key}>
+            {blocks[s.key]}
+          </div>
+        ))}
       </div>
     </>
   );

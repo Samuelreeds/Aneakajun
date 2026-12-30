@@ -1,4 +1,5 @@
 "use server";
+import { Prisma } from "@prisma/client";
 
 import { revalidatePath } from "next/cache";
 import { logAudit } from "@/lib/audit";
@@ -30,16 +31,36 @@ export async function saveHomepage(input: unknown): Promise<ActionResult> {
     const parsed = homepageSchema.safeParse(input);
     if (!parsed.success) return invalid(parsed.error);
     const d = parsed.data;
-    await prisma.homepageSettings.upsert({ where: { id: 1 }, create: { id: 1, ...d }, update: d });
+    // Saving makes the edits live, so any preview draft is now redundant.
+    await prisma.homepageSettings.upsert({
+      where: { id: 1 },
+      create: { id: 1, ...d },
+      update: { ...d, draft: Prisma.DbNull },
+    });
     await logAudit({
       userId: user.id,
       action: "update",
       entityType: "HomepageSettings",
       entityId: "1",
-      summary: "Updated homepage",
+      summary: "Updated storefront",
     });
     revalidatePublic();
-    return { ok: true, message: "Homepage saved." };
+    return { ok: true, message: "Storefront saved. Changes are live." };
+  });
+}
+
+/**
+ * Stores unsaved storefront edits for the admin live preview only. Nothing on
+ * the public site reads the draft, so no pages are revalidated.
+ */
+export async function saveStorefrontDraft(input: unknown): Promise<ActionResult> {
+  return runAction(async () => {
+    await authorize("settings.manage");
+    const parsed = homepageSchema.safeParse(input);
+    if (!parsed.success) return invalid(parsed.error);
+    const draft = parsed.data as unknown as Prisma.InputJsonValue;
+    await prisma.homepageSettings.upsert({ where: { id: 1 }, create: { id: 1, draft }, update: { draft } });
+    return { ok: true };
   });
 }
 

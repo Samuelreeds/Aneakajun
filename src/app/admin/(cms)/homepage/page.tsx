@@ -2,9 +2,10 @@ import { AdminPageHeader } from "@/components/admin/admin-table";
 import { HomepageForm } from "@/components/admin/homepage-form";
 import { requireUser } from "@/lib/auth/guard";
 import { prisma } from "@/lib/db";
+import { parseStorefrontContent } from "@/lib/storefront";
 import { parseResources, parseSections } from "@/server/queries/journeys";
 
-export const metadata = { title: "Homepage" };
+export const metadata = { title: "Storefront" };
 
 export default async function Page() {
   await requireUser("settings.manage");
@@ -14,7 +15,10 @@ export default async function Page() {
   });
   return (
     <>
-      <AdminPageHeader title="Homepage" description="Hero sentence, background media, section order and resources." />
+      <AdminPageHeader
+        title="Storefront"
+        description="Control what visitors see on the homepage and in the header: show or hide any part, and edit its text in English and Khmer."
+      />
       <HomepageForm
         initial={{
           heroPrefix: h?.heroPrefix ?? "I want to",
@@ -35,6 +39,7 @@ export default async function Page() {
             description: r.description ?? "",
             descriptionKm: r.descriptionKm ?? "",
           })),
+          content: parseStorefrontContent(h?.content),
         }}
       />
     </>

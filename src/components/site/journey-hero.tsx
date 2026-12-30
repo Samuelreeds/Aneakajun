@@ -37,9 +37,11 @@ export function JourneyHero({
   prefix: string;
   suffix: string;
   subtitle?: string | null;
-  ctaLabel: string;
+  /** Null hides the button. */
+  ctaLabel: string | null;
   chooseLabel: string;
-  scrollLabel?: string;
+  /** Null hides the scroll cue. */
+  scrollLabel?: string | null;
   videoUrl: string | null;
   imageUrl: string | null;
   journeys: HeroJourney[];
@@ -234,35 +236,35 @@ export function JourneyHero({
         </h1>
 
         {subtitle && (
-          <p className="relative z-20 mt-6 max-w-xl text-base leading-relaxed text-white/75 sm:text-lg">
-            {subtitle}
-          </p>
+          <p className="relative z-20 mt-6 max-w-xl text-base leading-relaxed text-white/75 sm:text-lg">{subtitle}</p>
         )}
 
-        <div className="mt-10 flex flex-wrap items-center gap-6">
-          <Link
-            href={current.href}
-            data-testid="journey-cta"
-            aria-label={`${ctaLabel}: ${current.title}`}
-            className="group/cta inline-flex h-12 items-center gap-3 border border-white bg-white px-6 text-[15px] font-semibold text-ink transition-colors hover:bg-transparent hover:text-white"
-          >
-            <span key={current.key}>
-              {ctaLabel}
-            </span>
-            <Icon name="arrowRight" className="size-4 transition-transform group-hover/cta:translate-x-0.5" />
-          </Link>
-        </div>
+        {ctaLabel && (
+          <div className="mt-10 flex flex-wrap items-center gap-6">
+            <Link
+              href={current.href}
+              data-testid="journey-cta"
+              aria-label={`${ctaLabel}: ${current.title}`}
+              className="group/cta inline-flex h-12 items-center gap-3 border border-white bg-white px-6 text-[15px] font-semibold text-ink transition-colors hover:bg-transparent hover:text-white"
+            >
+              <span key={current.key}>{ctaLabel}</span>
+              <Icon name="arrowRight" className="size-4 transition-transform group-hover/cta:translate-x-0.5" />
+            </Link>
+          </div>
+        )}
       </div>
 
       {/* Scroll cue */}
-      <a
-        href="#main-content"
-        aria-label={scrollLabel ?? "Scroll to content"}
-        className="absolute right-5 bottom-6 z-20 hidden items-center gap-3 text-[11px] font-semibold tracking-[0.18em] text-white/60 uppercase transition-colors hover:text-white sm:right-8 sm:flex"
-      >
-        {scrollLabel ?? "Scroll"}
-        <span aria-hidden="true" className="h-10 w-px bg-white/40" />
-      </a>
+      {scrollLabel !== null && (
+        <a
+          href="#main-content"
+          aria-label={scrollLabel ?? "Scroll to content"}
+          className="absolute right-5 bottom-6 z-20 hidden items-center gap-3 text-[11px] font-semibold tracking-[0.18em] text-white/60 uppercase transition-colors hover:text-white sm:right-8 sm:flex"
+        >
+          {scrollLabel ?? "Scroll"}
+          <span aria-hidden="true" className="h-10 w-px bg-white/40" />
+        </a>
+      )}
     </section>
   );
 }

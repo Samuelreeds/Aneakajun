@@ -8,9 +8,10 @@ import { useEffect, useState } from "react";
  * (white text) and becomes a solid white bar with a hairline once the visitor
  * scrolls; elsewhere it is always solid.
  */
-export function HeaderFrame({ children }: { children: React.ReactNode }) {
+/** `forceHome` gives the homepage behaviour on another URL (the admin storefront preview). */
+export function HeaderFrame({ children, forceHome = false }: { children: React.ReactNode; forceHome?: boolean }) {
   const pathname = usePathname();
-  const isHome = pathname === "/" || pathname === "/km";
+  const isHome = forceHome || pathname === "/" || pathname === "/km";
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -23,6 +24,7 @@ export function HeaderFrame({ children }: { children: React.ReactNode }) {
   const overlay = isHome && !scrolled;
   return (
     <header
+      data-sf="header"
       data-overlay={overlay ? "true" : "false"}
       data-scrolled={scrolled ? "true" : "false"}
       className={`fixed inset-x-0 top-0 z-40 border-b transition-colors duration-200 ${

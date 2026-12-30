@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { storefrontContentSchema } from "@/lib/storefront";
 import { FIELD_TYPES, optionsSchema, validationSchema } from "@/lib/forms/schema";
 
 const opt = (max: number) =>
@@ -63,6 +64,7 @@ export const homepageSchema = z.object({
       }),
     )
     .max(24),
+  content: storefrontContentSchema.optional(),
 });
 
 export const JOURNEY_ICONS = [

@@ -30,6 +30,10 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Smooth in-page jumps (e.g. the hero "Scroll" cue); the reduced-motion
+     block below switches this off. Leave room for the fixed header. */
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
 }
 
 body {
@@ -45,6 +49,12 @@ body {
 .mono-media video,
 .mono-media .photo {
   filter: grayscale(1) contrast(1.05);
+}
+/* Full-bleed background photos get their own compositing layer, so the
+   browser rasterises (and filters) them once instead of on every scroll frame. */
+.photo {
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }
 
 ::selection {

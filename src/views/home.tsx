@@ -6,8 +6,8 @@ import { CategoryStrip } from "@/components/site/category-strip";
 import { CtaBand } from "@/components/site/cta-band";
 import { JourneyHero } from "@/components/site/journey-hero";
 import { GuidanceRow, GuidanceSpotlight, JourneyCard, SectionHeading } from "@/components/site/journey-cards";
-import { Icon } from "@/components/site/icons";
 import { HeroSearch } from "@/components/site/hero-search";
+import { ResourceGrid } from "@/components/site/resource-grid";
 import { localePath } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { pageMetadata } from "@/lib/seo";
@@ -294,39 +294,7 @@ export default async function HomePage({
             title={sf.t("resources.title")}
             subtitle={sf.t("resources.subtitle")}
           />
-          <ul className="grid border-t border-l border-line sm:grid-cols-2 lg:grid-cols-3">
-            {home.resources.map((r) => {
-              const host = r.url
-                .replace(/^https?:\/\//, "")
-                .replace(/\/.*$/, "")
-                .replace(/^www\./, "");
-              return (
-                <li key={r.url} className="border-r border-b border-line">
-                  <a
-                    href={r.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex h-full flex-col bg-white p-6 transition-colors hover:bg-ink hover:text-white"
-                  >
-                    <span className="flex items-center justify-between gap-3">
-                      <span className="truncate font-mono text-xs text-muted group-hover:text-white/50">{host}</span>
-                      <Icon
-                        name="arrowRight"
-                        className="size-4 shrink-0 -rotate-45 text-muted transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white"
-                      />
-                    </span>
-                    <span className="mt-8 block text-[17px] leading-snug font-semibold">{r.title}</span>
-                    {r.description && (
-                      <span className="mt-2 block text-[15px] leading-relaxed text-ink-soft group-hover:text-white/70">
-                        {r.description}
-                      </span>
-                    )}
-                    <span className="sr-only"> ({t.journey.visitSite})</span>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
+          <ResourceGrid items={home.resources} visitLabel={t.journey.visitSite} />
         </div>
       </section>
     ),

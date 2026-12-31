@@ -202,6 +202,39 @@ export async function getRelatedGuidance(journeyId: string, excludeId: string, l
   return rows.map((g) => toCard(g, locale));
 }
 
+export type CitedSource = { title: string; url: string; publisher: string | null; journeyKey: string };
+
+/** Official sources cited by published guides, one entry per URL, in section order. */
+export async function getCitedSources(locale: Locale, take = 60): Promise<CitedSource[]> {
+  const rows = await prisma.guidanceReference.findMany({
+    where: { article: publicGuidance },
+    orderBy: [{ article: { journey: { sortOrder: "asc" } } }, { article: { sortOrder: "asc" } }, { sortOrder: "asc" }],
+    select: {
+      title: true,
+      titleKm: true,
+      url: true,
+      publisher: true,
+      article: { select: { journey: { select: { key: true } } } },
+    },
+    take: 400,
+  });
+  const seen = new Set<string>();
+  const out: CitedSource[] = [];
+  for (const r of rows) {
+    const key = r.url.replace(/\/+$/, "").toLowerCase();
+    if (seen.has(key) || !/^https?:\/\//i.test(r.url)) continue;
+    seen.add(key);
+    out.push({
+      title: localizedField(r.title, r.titleKm, locale) ?? r.title,
+      url: r.url,
+      publisher: r.publisher,
+      journeyKey: r.article.journey.key,
+    });
+    if (out.length >= take) break;
+  }
+  return out;
+}
+
 /** Slugs for the sitemap. */
 export async function guidanceSitemapEntries() {
   return prisma.guidanceArticle.findMany({

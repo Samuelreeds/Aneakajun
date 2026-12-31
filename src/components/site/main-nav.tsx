@@ -12,18 +12,20 @@ function isActive(pathname: string, item: NavItem) {
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 
-/** Desktop links, language switch, account and search; a sliding panel on small screens. */
+/** Desktop links, search, language, account and the main call to action; a panel below `xl`. */
 export function MainNav({
   items,
   labels,
   languageSwitcher,
   userMenu,
+  search,
   cta,
 }: {
   items: NavItem[];
   labels: { menu: string; close: string };
   languageSwitcher: React.ReactNode;
   userMenu?: React.ReactNode;
+  search: { href: string; label: string } | null;
   cta: { href: string; label: string } | null;
 }) {
   const pathname = usePathname();
@@ -44,7 +46,7 @@ export function MainNav({
 
   return (
     <>
-      <nav aria-label="Main" className="hidden flex-1 items-center justify-end gap-1 lg:flex">
+      <nav aria-label="Main" className="hidden min-w-0 flex-1 items-center justify-end xl:flex">
         {items.map((item) => {
           const active = isActive(pathname, item);
           return (
@@ -52,7 +54,7 @@ export function MainNav({
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`group/link relative flex items-center gap-1.5 px-3 py-2 text-sm transition-colors ${
+                className={`group/link relative flex items-center gap-1.5 px-2.5 py-2 text-sm whitespace-nowrap transition-colors ${
                   active
                     ? "text-ink on-hero:text-white"
                     : "text-ink-soft hover:text-ink on-hero:text-white/75 on-hero:hover:text-white"
@@ -61,7 +63,7 @@ export function MainNav({
                 {item.label}
                 <span
                   aria-hidden="true"
-                  className={`absolute inset-x-3 -bottom-px h-px origin-left bg-current transition-transform duration-200 ${
+                  className={`absolute inset-x-2.5 -bottom-px h-px origin-left bg-current transition-transform duration-200 ${
                     active ? "scale-x-100" : "scale-x-0 group-hover/link:scale-x-100"
                   }`}
                 />
@@ -69,25 +71,46 @@ export function MainNav({
             </span>
           );
         })}
-        {(languageSwitcher || userMenu || cta) && items.length > 0 && (
-          <span aria-hidden="true" className="mx-3 h-4 w-px bg-line on-hero:bg-white/25" />
+        {(search || languageSwitcher || userMenu || cta) && items.length > 0 && (
+          <span aria-hidden="true" className="mx-2.5 h-4 w-px shrink-0 bg-line on-hero:bg-white/25" />
+        )}
+        {search && (
+          <Link
+            href={search.href}
+            aria-label={search.label}
+            title={search.label}
+            aria-current={isActive(pathname, search) ? "page" : undefined}
+            className="grid size-9 shrink-0 place-items-center text-ink-soft transition-colors hover:text-ink on-hero:text-white/75 on-hero:hover:text-white"
+          >
+            <Icon name="search" className="size-[18px]" />
+          </Link>
         )}
         {languageSwitcher}
         {userMenu}
         {cta && (
           <Link
             href={cta.href}
-            className="btn-primary ml-4 h-9 px-4 on-hero:border-white on-hero:bg-white on-hero:text-ink on-hero:hover:bg-transparent on-hero:hover:text-white"
+            className="btn-primary ml-3 h-9 shrink-0 px-4 whitespace-nowrap on-hero:border-white on-hero:bg-white on-hero:text-ink on-hero:hover:bg-transparent on-hero:hover:text-white"
           >
-            <Icon name="search" className="size-4" />
             {cta.label}
+            <Icon name="arrowRight" className="size-4" />
           </Link>
         )}
       </nav>
 
+      {search && (
+        <Link
+          href={search.href}
+          aria-label={search.label}
+          className="-mr-3 ml-auto grid size-10 place-items-center text-ink transition hover:bg-black/5 on-hero:text-white on-hero:hover:bg-white/10 xl:hidden"
+        >
+          <Icon name="search" className="size-5" />
+        </Link>
+      )}
+
       <button
         type="button"
-        className="grid size-10 place-items-center text-ink transition hover:bg-black/5 on-hero:text-white on-hero:hover:bg-white/10 lg:hidden"
+        className="grid size-10 place-items-center text-ink transition hover:bg-black/5 on-hero:text-white on-hero:hover:bg-white/10 xl:hidden"
         aria-expanded={open}
         aria-controls="mobile-nav"
         aria-label={open ? labels.close : labels.menu}
@@ -115,7 +138,7 @@ export function MainNav({
         <div
           aria-hidden="true"
           onClick={() => setOpen(false)}
-          className="fixed inset-0 -z-10 bg-black/40 transition-opacity duration-200 lg:hidden"
+          className="fixed inset-0 -z-10 bg-black/40 transition-opacity duration-200 xl:hidden"
         />
       )}
 
@@ -125,7 +148,7 @@ export function MainNav({
         data-overlay={open ? "true" : "false"}
         inert={!open}
         aria-hidden={!open}
-        className={`absolute inset-x-0 top-full z-40 border-b border-line bg-white px-5 pt-2 pb-5 transition duration-150 lg:hidden ${
+        className={`absolute inset-x-0 top-full z-40 max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-line bg-white px-5 pt-2 pb-5 transition duration-150 xl:hidden ${
           open ? "visible opacity-100" : "invisible opacity-0"
         }`}
       >
@@ -142,15 +165,15 @@ export function MainNav({
             </Link>
           ))}
         </nav>
+        {cta && (
+          <Link href={cta.href} className="btn-primary mt-5 h-12 w-full px-5">
+            {cta.label}
+            <Icon name="arrowRight" className="size-4" />
+          </Link>
+        )}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           {languageSwitcher}
           {userMenu}
-          {cta && (
-            <Link href={cta.href} className="btn-primary px-5">
-              <Icon name="search" className="size-4" />
-              {cta.label}
-            </Link>
-          )}
         </div>
       </div>
     </>

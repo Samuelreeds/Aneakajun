@@ -35,15 +35,15 @@ describe("storefront content", () => {
   });
 
   it("hides only blocks explicitly switched off and drops unknown keys", () => {
-    const content = parseStorefrontContent({ show: { "header.about": false, "made.up": false, "cta.button": "no" } });
+    const content = parseStorefrontContent({ show: { "header.resources": false, "made.up": false, "cta.button": "no" } });
     const sf = resolveStorefront(content, "en");
-    expect(sf.show("header.about")).toBe(false);
+    expect(sf.show("header.resources")).toBe(false);
     expect(sf.show("cta.button")).toBe(true);
     expect(content.show).not.toHaveProperty("made.up");
   });
 
   it("rejects unknown keys and over-long text when saving", () => {
-    expect(storefrontContentSchema.safeParse({ text: {}, show: { "header.about": false } }).success).toBe(true);
+    expect(storefrontContentSchema.safeParse({ text: {}, show: { "header.resources": false } }).success).toBe(true);
     expect(storefrontContentSchema.safeParse({ text: {}, show: { "admin.everything": false } }).success).toBe(false);
     expect(
       storefrontContentSchema.safeParse({ text: { "cta.title": { en: "x".repeat(401), km: "" } }, show: {} }).success,

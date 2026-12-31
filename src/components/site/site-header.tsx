@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { localePath, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { Storefront } from "@/lib/storefront";
+import { getJourneys } from "@/server/queries/journeys";
 import { getStorefront } from "@/server/queries/storefront";
 import { HeaderFrame } from "./header-frame";
 import { LanguageSwitcher } from "./language-switcher";
@@ -36,16 +37,14 @@ export async function SiteHeader({
   forceHome?: boolean;
 }) {
   const sf = storefront ?? (await getStorefront(locale));
-  const items = (
-    [
-      ["header.people", "/people"],
-      ["header.organizations", "/organizations"],
-      ["header.articles", "/articles"],
-      ["header.about", "/about"],
-    ] as const
-  )
-    .filter(([key]) => sf.show(key))
-    .map(([key, path]) => ({ href: localePath(locale, path), label: sf.t(key) }));
+  const journeys = sf.show("header.sections") ? await getJourneys(locale) : [];
+  const items = [
+    ...(sf.show("header.start") ? [{ href: localePath(locale, "/start"), label: sf.t("header.start") }] : []),
+    ...journeys.map((j) => ({ href: localePath(locale, `/${j.key}`), label: j.verb })),
+    ...(sf.show("header.resources")
+      ? [{ href: localePath(locale, "/resources"), label: sf.t("header.resources") }]
+      : []),
+  ];
 
   return (
     <HeaderFrame forceHome={forceHome}>
@@ -71,7 +70,8 @@ export async function SiteHeader({
             <UserMenu labels={{ signIn: t.auth.signIn, signOut: t.auth.signOut, admin: t.auth.admin }} />
           ) : null
         }
-        cta={sf.show("header.search") ? { href: localePath(locale, "/search"), label: sf.t("header.search") } : null}
+        search={sf.show("header.search") ? { href: localePath(locale, "/search"), label: sf.t("header.search") } : null}
+        cta={sf.show("header.plan") ? { href: localePath(locale, "/start"), label: sf.t("header.plan") } : null}
       />
     </HeaderFrame>
   );

@@ -6,7 +6,12 @@
  *
  * Refuses to run with NODE_ENV=production or against a non-local database
  * (override the latter only with SEED_ALLOW_REMOTE=1, never for production).
+ *
+ * For a live database use `npm run db:bootstrap` instead (prisma/bootstrap.ts):
+ * it sets up only roles, your admin account, settings, taxonomy and journeys,
+ * with no fictional content and no development logins.
  */
+import { randomBytes } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { PrismaClient, type Locale } from "@prisma/client";
@@ -42,7 +47,7 @@ export const DEV_USERS: { email: string; name: string; role: RoleKey }[] = [
 ];
 const DEV_PASSWORD = process.env.SEED_ADMIN_PASSWORD || "Aneakajun-dev-2026";
 
-async function seedAccessControl() {
+async function seedAccessControl(withDevUsers = true) {
   for (const [key, description] of Object.entries(PERMISSIONS)) {
     await prisma.permission.upsert({ where: { key }, create: { key, description }, update: { description } });
   }
@@ -61,6 +66,7 @@ async function seedAccessControl() {
     });
   }
 
+  if (!withDevUsers) return;
   const roles = new Map((await prisma.role.findMany()).map((r) => [r.key, r.id]));
   const passwordHash = await hashPassword(DEV_PASSWORD);
   for (const u of DEV_USERS) {
@@ -299,7 +305,7 @@ async function seedArticles(l: Lookups, creatorId: string) {
   }
 }
 
-async function seedSettings() {
+async function seedSettings(production = false) {
   const data = {
     siteName: "Aneakajun",
     siteNameKm: null, // official Khmer spelling of the brand to be provided by the client
@@ -315,6 +321,20 @@ async function seedSettings() {
     footerNote: "Development data — all people and organizations are fictional.",
     footerNoteKm: "ទិន្នន័យសាកល្បង — បុគ្គល និងអង្គការទាំងអស់ជាការប្រឌិត។",
   };
+  if (production) {
+    // Live site: no placeholder contacts or "fictional data" note, and never
+    // overwrite settings an admin has already edited.
+    const live = {
+      ...data,
+      contactEmail: null,
+      facebookUrl: null,
+      telegramUrl: null,
+      footerNote: null,
+      footerNoteKm: null,
+    };
+    await prisma.siteSettings.upsert({ where: { id: 1 }, create: { id: 1, ...live }, update: {} });
+    return;
+  }
   await prisma.siteSettings.upsert({ where: { id: 1 }, create: { id: 1, ...data }, update: data });
 }
 
@@ -413,7 +433,6 @@ async function seedJourneys(creatorId: string) {
   await prisma.homepageSettings.upsert({ where: { id: 1 }, create: { id: 1, ...HOMEPAGE }, update: HOMEPAGE });
 }
 
-
 /** Sample photos (Wikimedia Commons, see docs/IMAGE_CREDITS.md) for article covers and organization images. */
 const SEED_IMAGES: { key: string; target: "article" | "organization"; slug: string }[] = [
   { key: "a-solar", target: "article", slug: "how-mekong-solar-is-lighting-up-rural-cambodia" },
@@ -469,7 +488,50 @@ async function seedImages() {
   }
 }
 
+/**
+ * Live-database setup (SEED_MODE=production, via prisma/bootstrap.ts): roles
+ * and permissions, one Super Admin (BOOTSTRAP_ADMIN_EMAIL), site settings,
+ * taxonomy and journeys. Content an admin may have edited is only created,
+ * never overwritten. Prints a generated password once if none is given.
+ */
+async function bootstrap() {
+  const email = process.env.BOOTSTRAP_ADMIN_EMAIL?.trim().toLowerCase();
+  if (!email || !email.includes("@")) throw new Error("Set BOOTSTRAP_ADMIN_EMAIL to the Super Admin email address.");
+  await seedAccessControl(false);
+  const superAdmin = await prisma.role.findUniqueOrThrow({ where: { key: "SUPER_ADMIN" } });
+
+  let password = process.env.BOOTSTRAP_ADMIN_PASSWORD || "";
+  const existing = await prisma.user.findUnique({ where: { email } });
+  const generated = !existing && !password;
+  if (generated) password = randomBytes(12).toString("base64url");
+  const admin = existing
+    ? await prisma.user.update({
+        where: { email },
+        data: {
+          roleId: superAdmin.id,
+          isActive: true,
+          ...(password ? { passwordHash: await hashPassword(password), failedLoginCount: 0, lockedUntil: null } : {}),
+        },
+      })
+    : await prisma.user.create({
+        data: {
+          email,
+          name: process.env.BOOTSTRAP_ADMIN_NAME?.trim() || "Admin",
+          roleId: superAdmin.id,
+          passwordHash: await hashPassword(password),
+        },
+      });
+
+  await seedSettings(true);
+  if ((await prisma.category.count()) === 0) await seedTaxonomy();
+  if ((await prisma.journey.count()) === 0) await seedJourneys(admin.id);
+
+  console.log(`Bootstrapped. Super Admin: ${admin.email}`);
+  if (generated) console.log(`Generated password (shown once, change it after signing in): ${password}`);
+}
+
 async function main() {
+  if (process.env.SEED_MODE === "production") return bootstrap();
   assertDevelopmentDatabase();
   await seedAccessControl();
   await seedTaxonomy();

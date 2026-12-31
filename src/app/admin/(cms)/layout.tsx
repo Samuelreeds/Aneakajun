@@ -27,6 +27,17 @@ const NAV: (AdminNavItem & { permission?: PermissionKey })[] = [
   { href: "/admin/activity", label: "Activity log", group: "System", permission: "audit.view" },
 ];
 
+/**
+ * Where "View site" goes. When /admin is forwarded from another domain, "/"
+ * there is that domain's own homepage, so point at this app's own address:
+ * STOREFRONT_URL, else the Vercel project's production address.
+ */
+function storefrontUrl(): string {
+  if (process.env.STOREFRONT_URL) return process.env.STOREFRONT_URL;
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  return "/";
+}
+
 export default async function CmsLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
   const items = NAV.filter((i) => !i.permission || can(user, i.permission));
@@ -45,7 +56,12 @@ export default async function CmsLayout({ children }: { children: React.ReactNod
             Aneakajun <span className="font-normal text-muted">Admin</span>
           </Link>
           <div className="flex items-center gap-3 text-sm">
-            <a href="/" target="_blank" rel="noopener" className="hidden text-ink-soft hover:text-ink sm:inline">
+            <a
+              href={storefrontUrl()}
+              target="_blank"
+              rel="noopener"
+              className="hidden text-ink-soft hover:text-ink sm:inline"
+            >
               View site ↗
             </a>
             <span className="hidden text-right sm:block">

@@ -1,5 +1,17 @@
 import type { NextConfig } from "next";
 
+/**
+ * Serving the admin through another site (the live domain forwards /admin to
+ * this app): ASSET_PREFIX moves scripts, styles and optimized images under a
+ * path that site also forwards (e.g. /hub-assets), and PUBLIC_HOSTS lists the
+ * hosts visitors use, so server actions posted from them are accepted.
+ */
+const assetPrefix = process.env.ASSET_PREFIX?.replace(/\/+$/, "") || undefined;
+const publicHosts = (process.env.PUBLIC_HOSTS ?? "")
+  .split(",")
+  .map((h) => h.trim())
+  .filter(Boolean);
+
 const nextConfig: NextConfig = {
   // A stray lockfile in a parent folder confuses Next's workspace-root inference.
   outputFileTracingRoot: process.cwd(),
@@ -8,9 +20,11 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   // Standalone output is easy to containerise for Daun Penh Cloud (node server.js).
   output: "standalone",
+  assetPrefix,
+  ...(assetPrefix ? { images: { path: `${assetPrefix}/_next/image` } } : {}),
   experimental: {
     // Server actions handle uploads (images 5 MB, videos 50 MB, enforced in code).
-    serverActions: { bodySizeLimit: "55mb" },
+    serverActions: { bodySizeLimit: "55mb", ...(publicHosts.length ? { allowedOrigins: publicHosts } : {}) },
   },
   async headers() {
     return [

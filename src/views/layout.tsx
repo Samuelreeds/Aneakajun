@@ -1,25 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Noto_Sans_Khmer } from "next/font/google";
 import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { HTML_LANG, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { inter, khmer } from "@/lib/fonts";
 import { siteUrl } from "@/lib/seo";
 import { getLocalizedSettings } from "@/server/queries/taxonomy";
 import "@/app/globals.css";
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  display: "swap",
-});
-const khmer = Noto_Sans_Khmer({
-  variable: "--font-khmer",
-  subsets: ["khmer"],
-  display: "swap",
-  weight: ["400", "500", "600", "700"],
-});
 
 type Props = { children: React.ReactNode; params: Promise<{ locale: string }> };
 

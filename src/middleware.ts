@@ -12,10 +12,8 @@ export function middleware(request: NextRequest) {
 
   if (pathname.startsWith("/admin")) {
     if (pathname !== "/admin/login" && !request.cookies.has(SESSION_COOKIE)) {
-      const url = request.nextUrl.clone();
-      url.pathname = "/admin/login";
-      url.search = "";
-      return NextResponse.redirect(url);
+      // Relative, so visitors stay on whichever domain forwarded them here.
+      return new NextResponse(null, { status: 307, headers: { Location: "/admin/login" } });
     }
     return NextResponse.next();
   }

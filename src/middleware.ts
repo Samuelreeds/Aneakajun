@@ -1,26 +1,17 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-const SESSION_COOKIE = "ak_session";
-
 /**
- * - /admin requires a session cookie (the session itself is verified server-side).
- * - /en/... redirects to the unprefixed English URL (English lives at the root,
- *   Khmer under /km — each has real routes, so ISR caching works for both).
+ * /en/... redirects to the unprefixed English URL (English lives at the root,
+ * Khmer under /km — each has real routes, so ISR caching works for both).
+ *
+ * /admin is protected by the pages themselves (requireUser verifies the
+ * session and redirects to /admin/login with a relative URL), so the admin
+ * also works when another domain forwards /admin here.
  */
 export function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-
-  if (pathname.startsWith("/admin")) {
-    if (pathname !== "/admin/login" && !request.cookies.has(SESSION_COOKIE)) {
-      // Relative, so visitors stay on whichever domain forwarded them here.
-      return new NextResponse(null, { status: 307, headers: { Location: "/admin/login" } });
-    }
-    return NextResponse.next();
-  }
-
   const url = request.nextUrl.clone();
-  url.pathname = pathname.slice(3) || "/";
+  url.pathname = request.nextUrl.pathname.slice(3) || "/";
   return NextResponse.redirect(url, 308);
 }
 
-export const config = { matcher: ["/admin", "/admin/:path*", "/en", "/en/:path*"] };
+export const config = { matcher: ["/en", "/en/:path*"] };

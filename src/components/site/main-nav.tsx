@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Icon } from "./icons";
 import { ArrowSwap } from "./motion";
 
@@ -13,7 +13,11 @@ function isActive(pathname: string, item: NavItem) {
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 
-/** Desktop links, search, language, account and the main call to action; a panel below `xl`. */
+/**
+ * Desktop links, search, language, account and the main call to action; a panel
+ * below `xl`. On wide screens the bar is measured: when it does not fit (long
+ * Khmer labels, more sections, a signed-in account) the menu button is used instead.
+ */
 export function MainNav({
   items,
   labels,
@@ -32,6 +36,42 @@ export function MainNav({
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLElement>(null);
+  const [collapsed, setCollapsed] = useState(false);
+
+  useLayoutEffect(() => {
+    const nav = barRef.current;
+    const row = nav?.parentElement;
+    if (!nav || !row) return;
+    const check = () => {
+      if (!window.matchMedia("(min-width: 80rem)").matches) return setCollapsed(false);
+      const cs = getComputedStyle(row);
+      const logo = row.firstElementChild as HTMLElement | null;
+      const room =
+        row.clientWidth -
+        parseFloat(cs.paddingLeft) -
+        parseFloat(cs.paddingRight) -
+        (logo && logo !== nav ? logo.offsetWidth : 0) -
+        parseFloat(cs.columnGap || "0") -
+        8;
+      // When shown, the bar is squeezed to the room left; when collapsed it is
+      // laid out off-screen at its natural width, so it can still be measured.
+      // (The bar is right-aligned, so overflow spills out to the left, where
+      // scrollWidth does not see it: measure first item to last instead.)
+      const items = Array.from(nav.children) as HTMLElement[];
+      const span = items.length
+        ? items[items.length - 1].getBoundingClientRect().right - items[0].getBoundingClientRect().left
+        : 0;
+      setCollapsed((was) => (was ? nav.offsetWidth > room : span > nav.clientWidth + 1));
+    };
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(row);
+    ro.observe(nav);
+    // Items change size too (the account loads after the page, labels differ by language).
+    for (const child of Array.from(nav.children)) ro.observe(child);
+    return () => ro.disconnect();
+  }, [collapsed]);
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
     if (!open) return;
@@ -47,7 +87,15 @@ export function MainNav({
 
   return (
     <>
-      <nav aria-label="Main" className="hidden min-w-0 flex-1 items-center justify-end xl:flex">
+      <nav
+        ref={barRef}
+        aria-label="Main"
+        aria-hidden={collapsed || undefined}
+        inert={collapsed}
+        className={`hidden items-center justify-end xl:flex ${
+          collapsed ? "pointer-events-none invisible absolute top-0 right-0 w-max" : "min-w-0 flex-1"
+        }`}
+      >
         {items.map((item) => {
           const active = isActive(pathname, item);
           return (
@@ -55,7 +103,7 @@ export function MainNav({
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`group/link relative flex items-center gap-1.5 px-2.5 py-2 text-sm whitespace-nowrap transition-colors ${
+                className={`group/link relative flex items-center gap-1.5 px-2 py-2 text-sm whitespace-nowrap 2xl:px-2.5 transition-colors ${
                   active
                     ? "text-ink on-hero:text-white"
                     : "text-ink-soft hover:text-ink on-hero:text-white/75 on-hero:hover:text-white"
@@ -64,7 +112,7 @@ export function MainNav({
                 {item.label}
                 <span
                   aria-hidden="true"
-                  className={`absolute inset-x-2.5 -bottom-px h-px origin-left bg-current transition-transform duration-200 ${
+                  className={`absolute inset-x-2 -bottom-px h-px 2xl:inset-x-2.5 origin-left bg-current transition-transform duration-200 ${
                     active ? "scale-x-100" : "scale-x-0 group-hover/link:scale-x-100"
                   }`}
                 />
@@ -103,7 +151,7 @@ export function MainNav({
         <Link
           href={search.href}
           aria-label={search.label}
-          className="-mr-3 ml-auto grid size-10 place-items-center text-ink transition hover:bg-black/5 on-hero:text-white on-hero:hover:bg-white/10 xl:hidden"
+          className={`-mr-3 ml-auto grid size-10 place-items-center text-ink transition hover:bg-black/5 on-hero:text-white on-hero:hover:bg-white/10 ${collapsed ? "" : "xl:hidden"}`}
         >
           <Icon name="search" className="size-5" />
         </Link>
@@ -111,7 +159,7 @@ export function MainNav({
 
       <button
         type="button"
-        className="grid size-10 place-items-center text-ink transition hover:bg-black/5 on-hero:text-white on-hero:hover:bg-white/10 xl:hidden"
+        className={`grid size-10 place-items-center text-ink transition hover:bg-black/5 on-hero:text-white on-hero:hover:bg-white/10 ${search ? "" : "ml-auto"} ${collapsed ? "" : "xl:hidden"}`}
         aria-expanded={open}
         aria-controls="mobile-nav"
         aria-label={open ? labels.close : labels.menu}
@@ -139,7 +187,7 @@ export function MainNav({
         <div
           aria-hidden="true"
           onClick={() => setOpen(false)}
-          className="fixed inset-0 -z-10 bg-black/40 transition-opacity duration-200 xl:hidden"
+          className={`fixed inset-0 -z-10 bg-black/40 transition-opacity duration-200 ${collapsed ? "" : "xl:hidden"}`}
         />
       )}
 
@@ -147,9 +195,10 @@ export function MainNav({
         id="mobile-nav"
         ref={panelRef}
         data-overlay={open ? "true" : "false"}
+        data-place="panel"
         inert={!open}
         aria-hidden={!open}
-        className={`absolute inset-x-0 top-full z-40 max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-line bg-white px-5 pt-2 pb-5 transition duration-150 xl:hidden ${
+        className={`absolute inset-x-0 top-full z-40 max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-line bg-white px-5 pt-2 pb-5 transition duration-150 sm:px-8 ${collapsed ? "" : "xl:hidden"} ${
           open ? "visible opacity-100" : "invisible opacity-0"
         }`}
       >

@@ -130,11 +130,11 @@ export function ReturnPlanner({
   }, [plan, sections]);
 
   const option = (selected: boolean) =>
-    `group relative flex h-full w-full flex-col items-start border p-5 text-left transition-[border-color,background-color,transform] duration-200 active:scale-[0.98] ${
+    `group relative flex h-full w-full flex-col items-start border p-4 text-left sm:p-5 transition-[border-color,background-color,transform] duration-200 active:scale-[0.98] ${
       selected ? "border-ink bg-canvas" : "border-line bg-white hover:border-ink"
     }`;
   const check = (
-    <span className="absolute top-3 right-3 grid size-5 animate-pop place-items-center bg-ink text-white">
+    <span className="absolute top-2.5 right-2.5 grid size-5 animate-pop sm:top-3 sm:right-3 place-items-center bg-ink text-white">
       <Icon name="check" className="size-3.5" />
     </span>
   );
@@ -257,7 +257,7 @@ export function ReturnPlanner({
         {step === 0 && <p className="mt-1 text-sm text-muted">{l.reasonsHint}</p>}
 
         {step === 0 && (
-          <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-6 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
             {REASONS.map((r) => {
               const on = plan.reasons.includes(r);
               return (
@@ -274,11 +274,11 @@ export function ReturnPlanner({
                     }
                   >
                     {on && check}
-                    <span className="mb-4 grid size-10 place-items-center border border-line bg-white text-ink">
+                    <span className="mb-3 grid size-9 place-items-center border border-line bg-white text-ink sm:mb-4 sm:size-10">
                       <Icon name={ICON[r]} className="size-5 group-hover:animate-wiggle" />
                     </span>
                     <span className="font-semibold text-ink">{l.reasons[r].title}</span>
-                    <span className="mt-1 text-sm text-ink-soft">{l.reasons[r].text}</span>
+                    <span className="mt-1 text-xs leading-snug text-ink-soft sm:text-sm">{l.reasons[r].text}</span>
                   </button>
                 </li>
               );
@@ -287,7 +287,7 @@ export function ReturnPlanner({
         )}
 
         {step > 0 && (
-          <div role="radiogroup" aria-label={title} className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div role="radiogroup" aria-label={title} className="mt-6 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3">
             {(step === 1 ? COUNTRIES : DURATIONS).map((k) => {
               const on = step === 1 ? plan.from === k : plan.duration === k;
               const label = step === 1 ? l.countries[k as Country] : l.durations[k as Duration];
@@ -311,7 +311,8 @@ export function ReturnPlanner({
         )}
       </div>
 
-      <div className="mt-10 flex items-center justify-between gap-3 border-t border-line pt-6">
+      {/* On phones Back / Next stay pinned to the bottom of the screen. */}
+      <div className="sticky bottom-0 z-10 -mx-6 mt-8 flex items-center justify-between gap-3 border-t border-line bg-white px-6 py-4 sm:static sm:mx-0 sm:mt-10 sm:px-0 sm:pt-6 sm:pb-0">
         {step > 0 ? (
           <button type="button" onClick={() => setStep((s) => s - 1)} className="btn-secondary h-11 px-5">
             {l.back}

@@ -1,6 +1,7 @@
 import type { Locale } from "./config";
 
 const en = {
+  intro: { slogan: "Diaspora, re-rooted." },
   nav: {
     home: "Home",
     people: "People",
@@ -323,6 +324,7 @@ export type Dictionary = typeof en;
 
 // Khmer interface text. Please have a native speaker review before launch.
 const km: Dictionary = {
+  intro: { slogan: "ជនកម្ពុជានៅបរទេស ត្រឡប់មករកឫសគល់។" },
   nav: {
     home: "ទំព័រដើម",
     people: "បុគ្គល",

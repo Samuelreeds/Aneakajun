@@ -97,6 +97,8 @@ export function SiteFooter({ locale, t, settings }: { locale: Locale; t: Diction
               type="search"
               placeholder={t.footer.searchPlaceholder}
               className="h-11 min-w-0 flex-1 bg-transparent px-4 text-sm text-white placeholder:text-white/40 focus:outline-none"
+              // Edge's autofill adds a style attribute to search boxes before React loads.
+              suppressHydrationWarning
             />
             <button className="inline-flex items-center gap-2 border-l border-white/25 bg-white px-4 text-sm font-semibold text-ink transition-colors hover:bg-white/85">
               <Icon name="search" className="size-4" />

@@ -148,8 +148,8 @@ export function GuidanceBody({
                       <p className="text-sm font-bold text-muted">{t.guidance.lockedSections}</p>
                       <ul className="mt-2 space-y-1.5">
                         {preview.lockedHeadings.map((h) => (
-                          <li key={h.id} className="flex items-center gap-2 text-ink-soft">
-                            <Icon name="lock" className="size-4 shrink-0 text-muted" />
+                          <li key={h.id} className="flex items-start gap-2 text-left text-ink-soft">
+                            <Icon name="lock" className="mt-1 size-4 shrink-0 text-muted" />
                             {h.heading}
                           </li>
                         ))}

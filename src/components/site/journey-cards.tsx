@@ -79,7 +79,7 @@ export function JourneyCard({
   return (
     <Link
       href={localePath(locale, `/${journey.key}`)}
-      className="group flex h-full min-h-[300px] flex-col bg-white p-7 transition-colors duration-200 hover:bg-ink hover:text-white sm:p-8"
+      className="group flex h-full min-h-[220px] flex-col bg-white p-5 transition-colors duration-200 hover:bg-ink hover:text-white sm:min-h-[300px] sm:p-8"
     >
       <div className="flex items-start justify-between">
         <span className="grid size-11 place-items-center border border-line text-ink transition-colors group-hover:border-white/30 group-hover:text-white">
@@ -91,7 +91,7 @@ export function JourneyCard({
           </span>
         )}
       </div>
-      <div className="mt-auto pt-12">
+      <div className="mt-auto pt-8 sm:pt-12">
         <h3 className="text-2xl leading-tight font-semibold tracking-[-0.02em]">{journey.title}</h3>
         {journey.description && (
           <p className="mt-3 line-clamp-3 leading-relaxed text-ink-soft group-hover:text-white/70">

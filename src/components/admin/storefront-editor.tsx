@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { STOREFRONT_GROUPS, storefrontDefault, type StorefrontContent } from "@/lib/storefront";
-import { Checkbox, TextArea, TextInput } from "./controls";
+import { Switch, TextArea, TextInput } from "./controls";
 import { SectionPreview } from "./section-preview";
 
 /**
@@ -74,7 +74,7 @@ export function StorefrontEditor({
                   <legend className="mb-2 text-xs font-semibold tracking-wider text-muted uppercase">Show</legend>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {g.toggles.map((t) => (
-                      <Checkbox
+                      <Switch
                         key={t.key}
                         label={t.label}
                         checked={value.show[t.key] !== false}

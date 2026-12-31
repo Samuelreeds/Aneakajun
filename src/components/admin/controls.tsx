@@ -161,6 +161,37 @@ export function Checkbox({
   );
 }
 
+/** On/off switch: the knob slides across and the track fills in. */
+export function Switch({
+  checked,
+  onChange,
+  label,
+  disabled,
+}: {
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  label: string;
+  disabled?: boolean;
+}) {
+  return (
+    <label className={`flex items-center gap-3 text-sm ${disabled ? "opacity-60" : "cursor-pointer"}`}>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        disabled={disabled}
+        onClick={() => onChange(!checked)}
+        className={`relative h-5 w-9 shrink-0 rounded-full transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${checked ? "bg-ink" : "bg-[#d4d4d4]"}`}
+      >
+        <span
+          className={`absolute top-0.5 left-0.5 size-4 rounded-full bg-white shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.3,1.4,0.5,1)] ${checked ? "translate-x-4" : "translate-x-0"}`}
+        />
+      </button>
+      <span className="font-medium text-ink">{label}</span>
+    </label>
+  );
+}
+
 /** Searchable checklist for many-to-many relations (skills, tags, related people…). */
 export function MultiSelect({
   label,
@@ -289,8 +320,12 @@ export function LocaleTabs({
       <div
         role="tablist"
         aria-label="Content language"
-        className="mb-4 inline-flex rounded-lg border border-line bg-canvas p-0.5"
+        className="relative mb-4 inline-grid grid-cols-2 rounded-lg border border-line bg-canvas p-0.5"
       >
+        <span
+          aria-hidden="true"
+          className={`absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-md bg-white shadow-xs transition-transform duration-300 ease-out-soft ${active === "km" ? "translate-x-full" : ""}`}
+        />
         {(["en", "km"] as const).map((l) => (
           <button
             key={l}
@@ -298,7 +333,7 @@ export function LocaleTabs({
             role="tab"
             aria-selected={active === l}
             onClick={() => onChange(l)}
-            className={`rounded-md px-3 py-1.5 text-sm font-medium ${active === l ? "bg-white text-ink shadow-xs" : "text-ink-soft"}`}
+            className={`relative rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${active === l ? "text-ink" : "text-ink-soft hover:text-ink"}`}
           >
             {l === "en" ? "English (required)" : "ខ្មែរ Khmer"}
             {l === "km" && kmFilled && (

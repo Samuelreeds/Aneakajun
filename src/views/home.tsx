@@ -75,7 +75,7 @@ export default async function HomePage({
                   className="group flex h-full flex-col bg-white p-5 transition-colors hover:bg-ink hover:text-white sm:p-7"
                 >
                   <span className="grid size-11 place-items-center border border-line transition-colors group-hover:border-white/25">
-                    <Icon name={REASON_ICON[r]} className="size-5" />
+                    <Icon name={REASON_ICON[r]} className="size-5 group-hover:animate-wiggle group-focus-visible:animate-wiggle" />
                   </span>
                   <span className="mt-6 block text-[17px] leading-snug font-semibold sm:mt-8">
                     {t.planner.reasons[r].title}

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { saveHomepage, saveStorefrontDraft } from "@/server/actions/journeys-admin";
 import { Card, Checkbox, FormAlert, TextInput } from "./controls";
+import { SubmitButton } from "@/components/site/submit-button";
 import { errAt, moveItem, RowControls } from "./list-editor";
 import { MediaPicker, type PickedMedia } from "./media-picker";
 import type { StorefrontContent } from "@/lib/storefront";
@@ -37,6 +38,7 @@ export function HomepageForm({ initial }: { initial: HomepageValues }) {
   const [v, setV] = useState(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<{ kind: "error" | "success"; text: string } | null>(null);
+  const [saved, setSaved] = useState(0);
   const [pending, start] = useTransition();
   const [draft, setDraft] = useState<{ version: number; saved: HomepageValues | null }>({ version: 0, saved: null });
   const [previewStatus, setPreviewStatus] = useState<"idle" | "updating" | "error">("idle");
@@ -73,6 +75,7 @@ export function HomepageForm({ initial }: { initial: HomepageValues }) {
             const res = await saveHomepage(toPayload(v));
             setErrors(res.ok ? {} : (res.errors ?? {}));
             setMessage({ kind: res.ok ? "success" : "error", text: res.ok ? (res.message ?? "Saved.") : res.message });
+            if (res.ok) setSaved((n) => n + 1);
             if (res.ok) router.refresh();
           });
         }}
@@ -205,9 +208,13 @@ export function HomepageForm({ initial }: { initial: HomepageValues }) {
         </Card>
         <div className="sticky bottom-0 z-10 -mx-1 flex items-center justify-between gap-4 border-t border-line bg-white/95 px-1 py-3">
           <p className="text-sm text-muted">Changes go live for every visitor as soon as you save.</p>
-          <button type="submit" className="btn-primary px-6" disabled={pending}>
-            {pending ? "Saving…" : "Save storefront"}
-          </button>
+          <SubmitButton
+            label="Save storefront"
+            pendingLabel="Saving…"
+            pending={pending}
+            doneSignal={saved}
+            height={40}
+          />
         </div>
       </form>
     </PreviewDraftContext.Provider>

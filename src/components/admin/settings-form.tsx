@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { updateSettings } from "@/server/actions/settings";
 import { Card, FormAlert, TextArea, TextInput } from "./controls";
+import { SubmitButton } from "@/components/site/submit-button";
 
 export type SettingsValues = Record<
   | "siteName"
@@ -30,6 +31,7 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
   const [v, setV] = useState(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<{ kind: "error" | "success"; text: string } | null>(null);
+  const [saved, setSaved] = useState(0);
   const [pending, start] = useTransition();
   const f = (k: keyof SettingsValues) => ({
     value: v[k],
@@ -47,6 +49,7 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
           const res = await updateSettings(v);
           setErrors(res.ok ? {} : (res.errors ?? {}));
           setMessage({ kind: res.ok ? "success" : "error", text: res.ok ? (res.message ?? "Saved.") : res.message });
+          if (res.ok) setSaved((n) => n + 1);
           if (res.ok) router.refresh();
         });
       }}
@@ -84,9 +87,7 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
           <TextInput label="Footer note (Khmer)" lang="km" {...f("footerNoteKm")} />
         </div>
       </Card>
-      <button type="submit" className="btn-primary" disabled={pending}>
-        {pending ? "Saving…" : "Save settings"}
-      </button>
+      <SubmitButton label="Save settings" pendingLabel="Saving…" pending={pending} doneSignal={saved} height={40} />
     </form>
   );
 }

@@ -3,6 +3,7 @@ import { formatDate } from "@/lib/i18n/localize";
 import { localePath, type Locale } from "@/lib/i18n/config";
 import type { GuidanceCardData, JourneyData } from "@/server/queries/journeys";
 import { Icon } from "./icons";
+import { CircleArrow } from "./motion";
 
 export const guidanceHref = (locale: Locale, g: { journeyKey: string; slug: string }) =>
   localePath(locale, `/${g.journeyKey}/${g.slug}`);
@@ -51,10 +52,10 @@ export function SectionHeading({
       {link && (
         <Link
           href={link.href}
-          className={`group/more inline-flex shrink-0 items-center gap-2 border-b pb-0.5 text-sm font-semibold transition-colors ${dark ? "border-white/40 text-white hover:border-white" : "border-ink/30 text-ink hover:border-ink"}`}
+          className={`group inline-flex shrink-0 items-center gap-3 text-sm font-semibold ${dark ? "text-white" : "text-ink"}`}
         >
           {link.label}
-          <Icon name="arrowRight" className="size-3.5 transition-transform group-hover/more:translate-x-0.5" />
+          <CircleArrow dark={dark} />
         </Link>
       )}
     </div>

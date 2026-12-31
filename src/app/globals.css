@@ -162,6 +162,10 @@ body {
   --animate-kenburns: kenburns 28s ease-in-out infinite alternate;
   --animate-drift: drift 18s ease-in-out infinite alternate;
   --animate-scroll-cue: scroll-cue 2.2s ease-in-out infinite;
+  --animate-word: word-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-pop: pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  --animate-wiggle: wiggle 0.6s ease-in-out;
+  --animate-step: step-in 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
   --color-hero-ink: #0a0a0a;
 }
@@ -208,6 +212,107 @@ body {
   100% {
     transform: scaleY(0);
     transform-origin: bottom;
+  }
+}
+
+/* ── Micro-interactions (from the Jitter "Animated UI Kit" clip, in black and white) ── */
+
+/* Headline words rise in one after another (see RevealWords). */
+@keyframes word-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+/* A check or badge that appears with a small overshoot. */
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Icon nudge on hover (the clip's thumbs-up). */
+@keyframes wiggle {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: rotate(-12deg) scale(1.08);
+  }
+  55% {
+    transform: rotate(9deg) scale(1.08);
+  }
+  80% {
+    transform: rotate(-4deg);
+  }
+}
+/* Planner step content. */
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* The light band across a button; the looping version waits between passes. */
+@keyframes sheen {
+  from {
+    transform: translateX(-130%) skewX(-20deg);
+  }
+  to {
+    transform: translateX(330%) skewX(-20deg);
+  }
+}
+@keyframes sheen-loop {
+  0% {
+    transform: translateX(-130%) skewX(-20deg);
+  }
+  22%,
+  100% {
+    transform: translateX(330%) skewX(-20deg);
+  }
+}
+
+/* Light band that sweeps across a button on hover. It inverts what it passes
+   over (difference blend), so it shows on black and on white buttons alike. */
+@utility btn-sheen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 35%;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.9), transparent);
+    mix-blend-mode: difference;
+    transform: translateX(-130%) skewX(-20deg);
+    pointer-events: none;
+  }
+  &:hover::after,
+  &:focus-visible::after {
+    animation: sheen 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}
+/* Same band, passing by itself every few seconds (one button per page at most). */
+@utility btn-sheen-loop {
+  @apply btn-sheen;
+  &::after {
+    animation: sheen-loop 5.5s cubic-bezier(0.4, 0, 0.2, 1) 1.2s infinite;
   }
 }
 

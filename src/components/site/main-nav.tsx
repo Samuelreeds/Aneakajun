@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./icons";
+import { ArrowSwap } from "./motion";
 
 export type NavItem = { href: string; label: string; exact?: boolean };
 
@@ -90,10 +91,10 @@ export function MainNav({
         {cta && (
           <Link
             href={cta.href}
-            className="btn-primary ml-3 h-9 shrink-0 px-4 whitespace-nowrap on-hero:border-white on-hero:bg-white on-hero:text-ink on-hero:hover:bg-transparent on-hero:hover:text-white"
+            className="group btn-primary btn-sheen ml-3 h-9 shrink-0 px-4 whitespace-nowrap on-hero:border-white on-hero:bg-white on-hero:text-ink on-hero:hover:bg-transparent on-hero:hover:text-white"
           >
             {cta.label}
-            <Icon name="arrowRight" className="size-4" />
+            <ArrowSwap />
           </Link>
         )}
       </nav>

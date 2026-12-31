@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Icon } from "./icons";
+import { ArrowSwap, RevealWords } from "./motion";
 
 export type HeroAction = { href: string; label: string; primary?: boolean };
 
@@ -31,17 +31,25 @@ export function SplitHero({
     <section id="main-content" className="overflow-hidden border-b border-line bg-white pt-16 sm:pt-[72px]">
       <div className={`container-page grid items-stretch ${imageUrl ? "lg:grid-cols-[1.05fr_1fr]" : ""}`}>
         <div className="flex flex-col justify-center py-14 sm:py-20 lg:py-24 lg:pr-14">
-          {eyebrow && <p className="eyebrow mb-5">{eyebrow}</p>}
+          {eyebrow && <p className="eyebrow mb-5 animate-rise">{eyebrow}</p>}
           <Heading className="max-w-[18ch] text-[clamp(2.25rem,5vw,3.75rem)] leading-[1.06] font-semibold tracking-[-0.035em] text-ink [:lang(km)_&]:leading-[1.35] [:lang(km)_&]:tracking-normal">
-            {title}
+            <RevealWords text={title} delay={80} />
           </Heading>
-          {subtitle && <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-soft">{subtitle}</p>}
+          {subtitle && (
+            <p className="mt-5 max-w-xl animate-rise text-lg leading-relaxed text-ink-soft [animation-delay:300ms]">
+              {subtitle}
+            </p>
+          )}
           {actions.length > 0 && (
-            <div className="mt-9 flex flex-wrap gap-3">
+            <div className="mt-9 flex animate-rise flex-wrap gap-3 [animation-delay:420ms]">
               {actions.map((a) => (
-                <Link key={a.href} href={a.href} className={`${a.primary ? "btn-primary" : "btn-secondary"} h-12 px-6`}>
+                <Link
+                  key={a.href}
+                  href={a.href}
+                  className={`group ${a.primary ? "btn-primary btn-sheen-loop" : "btn-secondary"} h-12 px-6`}
+                >
                   {a.label}
-                  {a.primary && <Icon name="arrowRight" className="size-4" />}
+                  {a.primary && <ArrowSwap />}
                 </Link>
               ))}
             </div>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { Icon } from "./icons";
+import { ArrowSwap } from "./motion";
 import { REASON_ICON, RETURN_REASONS, type ReturnReason } from "@/lib/return-reasons";
 
 export type PlannerSection = {
@@ -129,18 +130,18 @@ export function ReturnPlanner({
   }, [plan, sections]);
 
   const option = (selected: boolean) =>
-    `relative flex h-full w-full flex-col items-start border p-5 text-left transition-colors ${
+    `group relative flex h-full w-full flex-col items-start border p-5 text-left transition-[border-color,background-color,transform] duration-200 active:scale-[0.98] ${
       selected ? "border-ink bg-canvas" : "border-line bg-white hover:border-ink"
     }`;
   const check = (
-    <span className="absolute top-3 right-3 grid size-5 place-items-center bg-ink text-white">
+    <span className="absolute top-3 right-3 grid size-5 animate-pop place-items-center bg-ink text-white">
       <Icon name="check" className="size-3.5" />
     </span>
   );
 
   if (step === 3) {
     return (
-      <div className="border border-line bg-white p-6 sm:p-10" data-testid="planner-result">
+      <div className="animate-step border border-line bg-white p-6 sm:p-10" data-testid="planner-result">
         <p className="eyebrow mb-3">{l.resultEyebrow}</p>
         <h2 ref={headingRef} tabIndex={-1} className="text-3xl font-semibold tracking-[-0.02em] text-ink outline-none">
           {l.resultTitle}
@@ -241,68 +242,74 @@ export function ReturnPlanner({
         </span>
         <span className="flex flex-1 gap-1.5" aria-hidden="true">
           {[0, 1, 2].map((i) => (
-            <span key={i} className={`h-0.5 flex-1 ${i <= step ? "bg-ink" : "bg-line"}`} />
+            <span key={i} className="relative h-0.5 flex-1 overflow-hidden bg-line">
+              <span
+                className={`absolute inset-0 origin-left bg-ink transition-transform duration-500 ease-out-soft ${i <= step ? "scale-x-100" : "scale-x-0"}`}
+              />
+            </span>
           ))}
         </span>
       </div>
-      <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-semibold tracking-[-0.02em] text-ink outline-none">
-        {title}
-      </h2>
-      {step === 0 && <p className="mt-1 text-sm text-muted">{l.reasonsHint}</p>}
+      <div key={step} className="animate-step">
+        <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-semibold tracking-[-0.02em] text-ink outline-none">
+          {title}
+        </h2>
+        {step === 0 && <p className="mt-1 text-sm text-muted">{l.reasonsHint}</p>}
 
-      {step === 0 && (
-        <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {REASONS.map((r) => {
-            const on = plan.reasons.includes(r);
-            return (
-              <li key={r}>
+        {step === 0 && (
+          <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {REASONS.map((r) => {
+              const on = plan.reasons.includes(r);
+              return (
+                <li key={r}>
+                  <button
+                    type="button"
+                    aria-pressed={on}
+                    className={option(on)}
+                    onClick={() =>
+                      setPlan((p) => ({
+                        ...p,
+                        reasons: on ? p.reasons.filter((x) => x !== r) : [...p.reasons, r],
+                      }))
+                    }
+                  >
+                    {on && check}
+                    <span className="mb-4 grid size-10 place-items-center border border-line bg-white text-ink">
+                      <Icon name={ICON[r]} className="size-5 group-hover:animate-wiggle" />
+                    </span>
+                    <span className="font-semibold text-ink">{l.reasons[r].title}</span>
+                    <span className="mt-1 text-sm text-ink-soft">{l.reasons[r].text}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+
+        {step > 0 && (
+          <div role="radiogroup" aria-label={title} className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {(step === 1 ? COUNTRIES : DURATIONS).map((k) => {
+              const on = step === 1 ? plan.from === k : plan.duration === k;
+              const label = step === 1 ? l.countries[k as Country] : l.durations[k as Duration];
+              return (
                 <button
+                  key={k}
                   type="button"
-                  aria-pressed={on}
-                  className={option(on)}
+                  role="radio"
+                  aria-checked={on}
+                  className={`${option(on)} justify-center py-4 font-medium text-ink`}
                   onClick={() =>
-                    setPlan((p) => ({
-                      ...p,
-                      reasons: on ? p.reasons.filter((x) => x !== r) : [...p.reasons, r],
-                    }))
+                    setPlan((p) => (step === 1 ? { ...p, from: k as Country } : { ...p, duration: k as Duration }))
                   }
                 >
                   {on && check}
-                  <span className="mb-4 grid size-10 place-items-center border border-line bg-white text-ink">
-                    <Icon name={ICON[r]} className="size-5" />
-                  </span>
-                  <span className="font-semibold text-ink">{l.reasons[r].title}</span>
-                  <span className="mt-1 text-sm text-ink-soft">{l.reasons[r].text}</span>
+                  {label}
                 </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-
-      {step > 0 && (
-        <div role="radiogroup" aria-label={title} className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {(step === 1 ? COUNTRIES : DURATIONS).map((k) => {
-            const on = step === 1 ? plan.from === k : plan.duration === k;
-            const label = step === 1 ? l.countries[k as Country] : l.durations[k as Duration];
-            return (
-              <button
-                key={k}
-                type="button"
-                role="radio"
-                aria-checked={on}
-                className={`${option(on)} justify-center py-4 font-medium text-ink`}
-                onClick={() =>
-                  setPlan((p) => (step === 1 ? { ...p, from: k as Country } : { ...p, duration: k as Duration }))
-                }
-              >
-                {on && check}
-                {label}
-              </button>
-            );
-          })}
-        </div>
-      )}
+              );
+            })}
+          </div>
+        )}
+      </div>
 
       <div className="mt-10 flex items-center justify-between gap-3 border-t border-line pt-6">
         {step > 0 ? (
@@ -312,9 +319,14 @@ export function ReturnPlanner({
         ) : (
           <span />
         )}
-        <button type="button" onClick={next} disabled={!canNext} className="btn-primary h-11 px-6 disabled:opacity-40">
+        <button
+          type="button"
+          onClick={next}
+          disabled={!canNext}
+          className="group btn-primary btn-sheen h-11 px-6 disabled:opacity-40"
+        >
           {step === 2 ? l.seePath : l.next}
-          <Icon name="arrowRight" className="size-4" />
+          <ArrowSwap />
         </button>
       </div>
     </div>

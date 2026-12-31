@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Icon } from "./icons";
+import { ArrowSwap } from "./motion";
 
 /** Call-to-action band: full-width black block with title, text and one action. */
 export function CtaBand({
@@ -12,11 +12,11 @@ export function CtaBand({
   action: { href: string; label: string } | null;
 }) {
   const cls =
-    "group inline-flex h-12 shrink-0 items-center justify-center gap-2 self-start border border-white bg-white px-6 text-[15px] font-semibold text-ink transition-colors hover:bg-transparent hover:text-white md:self-auto";
+    "group btn-sheen inline-flex h-12 shrink-0 items-center justify-center gap-2 self-start border border-white bg-white px-6 text-[15px] font-semibold text-ink transition-colors hover:bg-transparent hover:text-white md:self-auto";
   const content = (
     <>
       {action?.label}
-      <Icon name="arrowRight" className="size-4 transition-transform group-hover:translate-x-0.5" />
+      <ArrowSwap />
     </>
   );
   return (

@@ -20,13 +20,26 @@ export function sectionDeps(section: string, v: HomepageValues): string {
   const pick = (o: Record<string, unknown>) => Object.entries(o).filter(([k]) => k.startsWith(prefix));
   const deps: unknown[] = [pick(v.content.text), pick(v.content.show)];
   if (section === "hero") {
-    deps.push(v.heroImage?.id);
+    deps.push(
+      v.heroPrefix,
+      v.heroPrefixKm,
+      v.heroSuffix,
+      v.heroSuffixKm,
+      v.heroSubtitle,
+      v.heroSubtitleKm,
+      v.ctaLabel,
+      v.ctaLabelKm,
+      v.heroVideo?.id,
+      v.heroImage?.id,
+    );
   }
   if (section === "resources") deps.push(v.resources);
   return JSON.stringify(deps);
 }
 
 const WIDTH = { desktop: 1280, mobile: 390 } as const;
+/** The hero fills most of the screen, so it is shown in a fixed-height viewport. */
+const HERO_VIEWPORT = { desktop: 800, mobile: 720 } as const;
 
 /**
  * Live preview of one storefront area, rendered by the real site components
@@ -88,7 +101,8 @@ export function SectionPreview({ section, note }: { section: string; note?: stri
   const src = `/admin/storefront-preview?section=${section}&locale=${locale}`;
   const width = WIDTH[device];
   const scale = boxWidth ? Math.min(1, boxWidth / width) : 0;
-  const contentHeight = height || 160;
+  const isHero = section === "hero";
+  const contentHeight = height || (isHero ? HERO_VIEWPORT[device] : 160);
   const tab = (on: boolean) =>
     `px-2 py-0.5 text-[11px] font-medium transition-colors ${on ? "bg-ink text-white" : "text-ink-soft hover:text-ink"}`;
 
@@ -138,7 +152,7 @@ export function SectionPreview({ section, note }: { section: string; note?: stri
             className="absolute top-0 left-1/2 origin-top border-0 bg-white"
             style={{
               width,
-              height: contentHeight,
+              height: isHero ? HERO_VIEWPORT[device] : contentHeight,
               transform: `translateX(-50%) scale(${scale})`,
             }}
           />

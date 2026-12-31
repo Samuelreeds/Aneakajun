@@ -11,7 +11,7 @@ export default async function Page() {
   await requireUser("settings.manage");
   const h = await prisma.homepageSettings.findUnique({
     where: { id: 1 },
-    include: { heroImage: { select: { id: true, url: true } } },
+    include: { heroVideo: { select: { id: true, url: true } }, heroImage: { select: { id: true, url: true } } },
   });
   return (
     <>
@@ -21,6 +21,15 @@ export default async function Page() {
       />
       <HomepageForm
         initial={{
+          heroPrefix: h?.heroPrefix ?? "I want to",
+          heroPrefixKm: h?.heroPrefixKm ?? "",
+          heroSuffix: h?.heroSuffix ?? "in Cambodia.",
+          heroSuffixKm: h?.heroSuffixKm ?? "",
+          heroSubtitle: h?.heroSubtitle ?? "",
+          heroSubtitleKm: h?.heroSubtitleKm ?? "",
+          ctaLabel: h?.ctaLabel ?? "Learn more",
+          ctaLabelKm: h?.ctaLabelKm ?? "",
+          heroVideo: h?.heroVideo ?? null,
           heroImage: h?.heroImage ?? null,
           sections: parseSections(h?.sections),
           resources: parseResources(h?.resources).map((r) => ({

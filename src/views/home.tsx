@@ -5,7 +5,7 @@ import { CtaBand } from "@/components/site/cta-band";
 import { Icon } from "@/components/site/icons";
 import { GuidanceCard, JourneyCard, SectionHeading } from "@/components/site/journey-cards";
 import { ResourceGrid } from "@/components/site/resource-grid";
-import { SplitHero } from "@/components/site/split-hero";
+import { JourneyHero } from "@/components/site/journey-hero";
 import { localePath } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { REASON_ICON, RETURN_REASONS } from "@/lib/return-reasons";
@@ -33,7 +33,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /** Sections shown as "opportunities" until real opportunities are published. */
 const OPPORTUNITY_SECTIONS = ["work", "business", "invest", "explore"];
-const DEFAULT_HERO_IMAGE = "/images/hero.jpg";
 
 /**
  * `preview` renders unsaved storefront settings (admin live preview) instead of
@@ -53,7 +52,6 @@ export default async function HomePage({
     listOpportunities(locale, 4),
   ]);
   const sf = preview?.storefront ?? (await getStorefront(locale));
-  const hasExplore = journeys.some((j) => j.key === "explore");
   const opportunitySections = OPPORTUNITY_SECTIONS.map((k) => journeys.find((j) => j.key === k)).filter(
     (j) => j !== undefined,
   );
@@ -75,7 +73,10 @@ export default async function HomePage({
                   className="group flex h-full flex-col bg-white p-5 transition-colors hover:bg-ink hover:text-white sm:p-7"
                 >
                   <span className="grid size-11 place-items-center border border-line transition-colors group-hover:border-white/25">
-                    <Icon name={REASON_ICON[r]} className="size-5 group-hover:animate-wiggle group-focus-visible:animate-wiggle" />
+                    <Icon
+                      name={REASON_ICON[r]}
+                      className="size-5 group-hover:animate-wiggle group-focus-visible:animate-wiggle"
+                    />
                   </span>
                   <span className="mt-6 block text-[17px] leading-snug font-semibold sm:mt-8">
                     {t.planner.reasons[r].title}
@@ -200,20 +201,25 @@ export default async function HomePage({
 
   const hero = (
     <div data-sf="hero">
-      <SplitHero
-        as="h1"
-        eyebrow={sf.show("hero.eyebrow") ? sf.t("hero.eyebrow") : undefined}
-        title={sf.t("hero.title")}
-        subtitle={sf.show("hero.subtitle") ? sf.t("hero.subtitle") : undefined}
-        imageUrl={home.heroImageUrl ?? DEFAULT_HERO_IMAGE}
-        actions={[
-          ...(sf.show("hero.primary")
-            ? [{ href: localePath(locale, "/start"), label: sf.t("hero.primary"), primary: true }]
-            : []),
-          ...(sf.show("hero.secondary")
-            ? [{ href: localePath(locale, hasExplore ? "/explore" : "/resources"), label: sf.t("hero.secondary") }]
-            : []),
-        ]}
+      <JourneyHero
+        prefix={home.heroPrefix}
+        suffix={home.heroSuffix}
+        subtitle={sf.show("hero.subtitle") ? home.heroSubtitle : null}
+        ctaLabel={sf.show("hero.cta") ? home.ctaLabel : null}
+        chooseLabel={t.journey.choose}
+        scrollLabel={sf.show("hero.scroll") ? sf.t("hero.scroll") : null}
+        videoUrl={home.heroVideoUrl}
+        imageUrl={home.heroImageUrl}
+        journeys={journeys.map((j) => ({
+          key: j.key,
+          verb: j.verb,
+          title: j.title,
+          description: j.description,
+          icon: j.icon,
+          accentColor: j.accentColor,
+          coverUrl: j.coverUrl,
+          href: localePath(locale, `/${j.key}`),
+        }))}
       />
     </div>
   );

@@ -37,7 +37,9 @@ describe("storefront content", () => {
   });
 
   it("hides only blocks explicitly switched off and drops unknown keys", () => {
-    const content = parseStorefrontContent({ show: { "header.resources": false, "made.up": false, "cta.button": "no" } });
+    const content = parseStorefrontContent({
+      show: { "header.resources": false, "made.up": false, "cta.button": "no" },
+    });
     const sf = resolveStorefront(content, "en");
     expect(sf.show("header.resources")).toBe(false);
     expect(sf.show("cta.button")).toBe(true);
@@ -53,8 +55,16 @@ describe("storefront content", () => {
   });
 
   it("is accepted as part of the homepage form", () => {
-    const base = { heroImageId: null, sections: [{ key: "reasons", enabled: false }], resources: [] };
-    const content = { text: { "cta.title": { en: "Talk to us", km: "" } }, show: { "hero.secondary": false } };
+    const base = {
+      heroPrefix: "I want to",
+      heroSuffix: "in Cambodia.",
+      ctaLabel: "Learn more",
+      heroVideoId: null,
+      heroImageId: null,
+      sections: [{ key: "reasons", enabled: false }],
+      resources: [],
+    };
+    const content = { text: { "cta.title": { en: "Talk to us", km: "" } }, show: { "hero.scroll": false } };
     const parsed = homepageSchema.safeParse({ ...base, content });
     expect(parsed.success).toBe(true);
     // Retired sections are rejected.

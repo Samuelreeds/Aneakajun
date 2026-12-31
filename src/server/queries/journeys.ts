@@ -291,6 +291,15 @@ export function parseResources(raw: unknown): RawResource[] {
 
 /** Stored (or draft) homepage settings, as the fields the homepage reads. */
 export type HomepageRow = {
+  heroPrefix?: string | null;
+  heroPrefixKm?: string | null;
+  heroSuffix?: string | null;
+  heroSuffixKm?: string | null;
+  heroSubtitle?: string | null;
+  heroSubtitleKm?: string | null;
+  ctaLabel?: string | null;
+  ctaLabelKm?: string | null;
+  heroVideo?: { url: string } | null;
   heroImage?: { url: string } | null;
   sections?: unknown;
   resources?: unknown;
@@ -301,7 +310,7 @@ export type HomepageData = ReturnType<typeof homepageFromRow>;
 export const getHomepage = cache(async (locale: Locale) => {
   const h = await prisma.homepageSettings.findUnique({
     where: { id: 1 },
-    select: { sections: true, resources: true, heroImage: { select: { url: true } } },
+    include: { heroVideo: { select: { url: true } }, heroImage: { select: { url: true } } },
   });
   return homepageFromRow(h, locale);
 });
@@ -310,6 +319,11 @@ export function homepageFromRow(h: HomepageRow | null | undefined, locale: Local
   const f = (en: string | null | undefined, km: string | null | undefined, fallback = "") =>
     localizedField(en, km, locale) ?? fallback;
   return {
+    heroPrefix: f(h?.heroPrefix, h?.heroPrefixKm, "I want to"),
+    heroSuffix: f(h?.heroSuffix, h?.heroSuffixKm, "in Cambodia."),
+    heroSubtitle: f(h?.heroSubtitle, h?.heroSubtitleKm) || null,
+    ctaLabel: f(h?.ctaLabel, h?.ctaLabelKm, "Learn more"),
+    heroVideoUrl: h?.heroVideo?.url ?? null,
     heroImageUrl: h?.heroImage?.url ?? null,
     sections: parseSections(h?.sections),
     resources: parseResources(h?.resources).map((r): Resource => ({

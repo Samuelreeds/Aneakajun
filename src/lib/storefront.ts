@@ -50,20 +50,13 @@ export const STOREFRONT_GROUPS: StorefrontGroup[] = [
   {
     id: "hero",
     title: "Hero",
-    description: "The banner at the top of the homepage. Its photo is chosen above.",
+    description: "The photo banner at the top of the homepage. The sentence and button text are edited above.",
     toggles: [
-      { key: "hero.eyebrow", label: "Small label" },
-      { key: "hero.subtitle", label: "Intro" },
-      { key: "hero.primary", label: "“Plan your return” button" },
-      { key: "hero.secondary", label: "“Explore Cambodia” button" },
+      { key: "hero.subtitle", label: "Subtitle" },
+      { key: "hero.cta", label: "Button" },
+      { key: "hero.scroll", label: "“Scroll” cue" },
     ],
-    texts: [
-      { key: "hero.eyebrow", label: "Small label", def: (d) => d.home.heroEyebrow },
-      { key: "hero.title", label: "Heading", def: (d) => d.home.heroLead },
-      { key: "hero.subtitle", label: "Intro", multiline: true, def: (d) => d.home.heroSub },
-      { key: "hero.primary", label: "“Plan your return” button", def: (d) => d.home.heroPlan },
-      { key: "hero.secondary", label: "“Explore Cambodia” button", def: (d) => d.home.heroExplore },
-    ],
+    texts: [{ key: "hero.scroll", label: "“Scroll” cue", def: (d) => d.journey.scroll }],
   },
   {
     id: "reasons",

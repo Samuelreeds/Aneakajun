@@ -35,8 +35,15 @@ const slug = z
   .refine((s) => !RESERVED_GUIDANCE_SLUGS.includes(s), "This slug is reserved.");
 
 export const homepageSchema = z.object({
-  // The hero's text lives in `content`; the old hero sentence and video
-  // columns are no longer edited (and stay as they were).
+  heroPrefix: req(60),
+  heroPrefixKm: opt(60),
+  heroSuffix: req(60),
+  heroSuffixKm: opt(60),
+  heroSubtitle: opt(300),
+  heroSubtitleKm: opt(300),
+  ctaLabel: req(40),
+  ctaLabelKm: opt(40),
+  heroVideoId: id,
   heroImageId: id,
   sections: z
     .array(

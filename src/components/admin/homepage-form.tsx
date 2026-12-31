@@ -47,23 +47,24 @@ export function HomepageForm({ initial }: { initial: HomepageValues }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<{ kind: "error" | "success"; text: string } | null>(null);
   const [pending, start] = useTransition();
-  const [previewVersion, setPreviewVersion] = useState(0);
+  const [draft, setDraft] = useState<{ version: number; saved: HomepageValues | null }>({ version: 0, saved: null });
   const [previewStatus, setPreviewStatus] = useState<"idle" | "updating" | "error">("idle");
   const draftSeq = useRef(0);
 
   // Store the unsaved edits as a draft (debounced) for the live previews to
   // render; the first one goes out right away. Nothing goes live until Save.
+  // Each preview refreshes only if its own part of the saved values changed.
   const first = useRef(true);
   useEffect(() => {
     setPreviewStatus("updating");
-    const delay = first.current ? 0 : 700;
+    const delay = first.current ? 0 : 450;
     first.current = false;
     const seq = ++draftSeq.current;
     const timer = setTimeout(async () => {
       const res = await saveStorefrontDraft(toPayload(v));
       if (seq !== draftSeq.current) return;
       setPreviewStatus(res.ok ? "idle" : "error");
-      if (res.ok) setPreviewVersion((n) => n + 1);
+      if (res.ok) setDraft((d) => ({ version: d.version + 1, saved: v }));
     }, delay);
     return () => clearTimeout(timer);
   }, [v]);
@@ -76,7 +77,7 @@ export function HomepageForm({ initial }: { initial: HomepageValues }) {
     setV((s) => ({ ...s, resources: s.resources.map((r, j) => (j === i ? { ...r, ...patch } : r)) }));
 
   return (
-    <PreviewDraftContext.Provider value={{ version: previewVersion, status: previewStatus }}>
+    <PreviewDraftContext.Provider value={{ ...draft, status: previewStatus }}>
       <form
         noValidate
         className="max-w-4xl space-y-6"

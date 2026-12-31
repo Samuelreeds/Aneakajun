@@ -18,6 +18,7 @@ export const PERMISSIONS = {
   "audit.view": "View the activity log",
   "forms.manage": "Build journey forms and manage their questions",
   "submissions.review": "Review, approve and reject form submissions",
+  "countdown.view": "View countdown return plans and waitlist",
 } as const;
 
 export type PermissionKey = keyof typeof PERMISSIONS;

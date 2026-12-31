@@ -17,6 +17,7 @@ const NAV: (AdminNavItem & { permission?: PermissionKey })[] = [
   { href: "/admin/submissions", label: "Submissions", group: "Journeys", permission: "submissions.review" },
   { href: "/admin/forms", label: "Form builder", group: "Journeys", permission: "forms.manage" },
   { href: "/admin/journeys", label: "Journeys", group: "Journeys", permission: "settings.manage" },
+  { href: "/admin/return-plans", label: "Return plans", group: "Countdown", permission: "countdown.view" },
   { href: "/admin/taxonomy/categories", label: "Categories", group: "Taxonomy", permission: "taxonomy.manage" },
   { href: "/admin/taxonomy/tags", label: "Tags", group: "Taxonomy", permission: "taxonomy.manage" },
   { href: "/admin/taxonomy/skills", label: "Skills", group: "Taxonomy", permission: "taxonomy.manage" },

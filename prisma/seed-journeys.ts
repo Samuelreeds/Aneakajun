@@ -51,6 +51,54 @@ type SourceKey = keyof typeof SOURCES;
 
 export const JOURNEYS = [
   {
+    key: "return",
+    title: "Return to Cambodia",
+    titleKm: "ត្រឡប់មកកម្ពុជាវិញ",
+    verb: "Return",
+    verbKm: "ត្រឡប់មកវិញ",
+    description:
+      "Prepare, arrive and settle in: documents, money, healthcare, getting around and your first weeks back.",
+    descriptionKm: "រៀបចំ មកដល់ និងតាំងលំនៅ៖ ឯកសារ ប្រាក់ សុខាភិបាល ការធ្វើដំណើរ និងសប្តាហ៍ដំបូងរបស់អ្នក។",
+    icon: "tourism",
+    accentColor: "#0a0a0a",
+  },
+  {
+    key: "work",
+    title: "Work in Cambodia",
+    titleKm: "ការងារនៅកម្ពុជា",
+    verb: "Work",
+    verbKm: "ការងារ",
+    description:
+      "Jobs, remote work, volunteering, career resources and the rules for working in Cambodia when you come back.",
+    descriptionKm: "ការងារ ការងារពីចម្ងាយ ការស្ម័គ្រចិត្ត ធនធានអាជីព និងច្បាប់ការងារនៅកម្ពុជា នៅពេលអ្នកត្រឡប់មកវិញ។",
+    icon: "briefcase",
+    accentColor: "#0a0a0a",
+  },
+  {
+    key: "business",
+    title: "Do business in Cambodia",
+    titleKm: "ធ្វើអាជីវកម្មនៅប្រទេសកម្ពុជា",
+    verb: "Business",
+    verbKm: "អាជីវកម្ម",
+    description: "Starting a company, registration, investment, taxes and the local business environment.",
+    descriptionKm: "ការចាប់ផ្តើមក្រុមហ៊ុន ការចុះបញ្ជី ការវិនិយោគ ពន្ធ និងបរិយាកាសអាជីវកម្មក្នុងស្រុក។",
+    icon: "briefcase",
+    accentColor: "#2f4b9c",
+  },
+  {
+    key: "invest",
+    title: "Invest in Cambodia",
+    titleKm: "វិនិយោគនៅកម្ពុជា",
+    verb: "Invest",
+    verbKm: "វិនិយោគ",
+    description:
+      "Property, sectors and business investment, with the rules, risks and due diligence to know before you invest.",
+    descriptionKm:
+      "អចលនទ្រព្យ វិស័យ និងការវិនិយោគអាជីវកម្ម ព្រមទាំងច្បាប់ ហានិភ័យ និងការត្រួតពិនិត្យ ដែលត្រូវដឹងមុនពេលវិនិយោគ។",
+    icon: "finance",
+    accentColor: "#0a0a0a",
+  },
+  {
     key: "live",
     title: "Live in Cambodia",
     titleKm: "រស់នៅក្នុងប្រទេសកម្ពុជា",
@@ -63,34 +111,23 @@ export const JOURNEYS = [
     accentColor: "#09786a",
   },
   {
-    key: "visit",
-    title: "Visit Cambodia",
-    titleKm: "ទស្សនាប្រទេសកម្ពុជា",
-    verb: "Visit",
-    verbKm: "ទស្សនា",
-    description: "Prepare for your trip: entry requirements, local laws and etiquette, transport and staying safe.",
+    key: "explore",
+    title: "Explore Cambodia",
+    titleKm: "ស្វែងយល់ពីកម្ពុជា",
+    verb: "Explore",
+    verbKm: "ស្វែងយល់",
+    description: "Reconnect with Cambodia: places, food, culture, communities and stories from people who came back.",
     descriptionKm:
-      "រៀបចំសម្រាប់ដំណើររបស់អ្នក៖ លក្ខខណ្ឌចូលប្រទេស ច្បាប់ និងទំនៀមទម្លាប់ក្នុងស្រុក ការធ្វើដំណើរ និងសុវត្ថិភាព។",
+      "ភ្ជាប់ទំនាក់ទំនងឡើងវិញជាមួយកម្ពុជា៖ ទីកន្លែង ម្ហូបអាហារ វប្បធម៌ សហគមន៍ និងរឿងរ៉ាវរបស់អ្នកដែលបានត្រឡប់មកវិញ។",
     icon: "compass",
-    accentColor: "#b8730a",
-  },
-  {
-    key: "business",
-    title: "Do business in Cambodia",
-    titleKm: "ធ្វើអាជីវកម្មនៅប្រទេសកម្ពុជា",
-    verb: "Do business",
-    verbKm: "ធ្វើអាជីវកម្ម",
-    description: "Starting a company, registration, investment, taxes and the local business environment.",
-    descriptionKm: "ការចាប់ផ្តើមក្រុមហ៊ុន ការចុះបញ្ជី ការវិនិយោគ ពន្ធ និងបរិយាកាសអាជីវកម្មក្នុងស្រុក។",
-    icon: "briefcase",
-    accentColor: "#2f4b9c",
+    accentColor: "#0a0a0a",
   },
 ] as const;
 
 type Section = { heading: string; headingKm?: string; kind?: "CONTENT" | "NOTE" | "WARNING"; body: string };
 
 export type SeedGuidance = {
-  journey: "live" | "visit" | "business";
+  journey: "return" | "live" | "business";
   slug: string;
   featured: boolean;
   title: string;
@@ -234,7 +271,7 @@ export const GUIDANCE: SeedGuidance[] = [
 
   // ───────────── VISIT ─────────────
   {
-    journey: "visit",
+    journey: "return",
     slug: "tourist-visas-and-entry",
     featured: true,
     title: "Tourist visas and entry requirements",
@@ -273,7 +310,7 @@ export const GUIDANCE: SeedGuidance[] = [
     ],
   },
   {
-    journey: "visit",
+    journey: "return",
     slug: "laws-and-etiquette-for-visitors",
     featured: true,
     title: "Laws and etiquette for visitors",
@@ -320,7 +357,7 @@ export const GUIDANCE: SeedGuidance[] = [
     ],
   },
   {
-    journey: "visit",
+    journey: "return",
     slug: "getting-around-and-staying-safe",
     featured: false,
     title: "Getting around and staying safe",
@@ -516,7 +553,7 @@ const opts = (pairs: [string, string, string?][]) =>
 
 export const FORMS: {
   id: string;
-  journey: "live" | "visit" | "business";
+  journey: "return" | "live" | "business";
   title: string;
   titleKm: string;
   description: string;
@@ -595,7 +632,7 @@ export const FORMS: {
   },
   {
     id: "form-visit",
-    journey: "visit",
+    journey: "return",
     title: "Plan your visit",
     titleKm: "រៀបចំដំណើរទស្សនកិច្ច",
     description: "Share your trip details and questions. We review each request and reply by email.",

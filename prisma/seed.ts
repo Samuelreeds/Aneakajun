@@ -309,9 +309,10 @@ async function seedSettings(production = false) {
   const data = {
     siteName: "Aneakajun",
     siteNameKm: null, // official Khmer spelling of the brand to be provided by the client
-    tagline: "Cambodian People & Organization Information Hub",
+    tagline: "Helping the Cambodian diaspora find their way home",
     taglineKm: "មជ្ឈមណ្ឌលព័ត៌មានអំពីប្រជាជន និងអង្គការកម្ពុជា",
-    description: "Discover Cambodian people, organizations, knowledge and opportunities — at home and abroad.",
+    description:
+      "Practical guidance, trusted resources and real opportunities for Cambodians abroad returning to Cambodia.",
     descriptionKm: "ស្វែងយល់អំពីប្រជាជន អង្គការ ចំណេះដឹង និងឱកាសរបស់កម្ពុជា ទាំងក្នុងនិងក្រៅប្រទេស។",
     contactEmail: "hello@example.com",
     address: "Phnom Penh, Cambodia",

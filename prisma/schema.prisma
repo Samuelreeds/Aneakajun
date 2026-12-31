@@ -629,7 +629,7 @@ model Journey {
   key           String   @unique
   title         String
   titleKm       String?
-  verb          String // shown in the homepage sentence, e.g. "Live"
+  verb          String // short label in the site menu, e.g. "Work"
   verbKm        String?
   description   String?
   descriptionKm String?

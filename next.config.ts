@@ -26,6 +26,13 @@ const nextConfig: NextConfig = {
     // Server actions handle uploads (images 5 MB, videos 50 MB, enforced in code).
     serverActions: { bodySizeLimit: "55mb", ...(publicHosts.length ? { allowedOrigins: publicHosts } : {}) },
   },
+  // The old "Visit" section became "Return".
+  async redirects() {
+    return ["", "/km"].flatMap((p) => [
+      { source: `${p}/visit`, destination: `${p}/return`, permanent: true },
+      { source: `${p}/visit/:path*`, destination: `${p}/return/:path*`, permanent: true },
+    ]);
+  },
   // With ASSET_PREFIX the pages ask for assets under that prefix; serve them
   // here too, so the site also works on this app's own address.
   async rewrites() {

@@ -56,8 +56,8 @@ export function JourneyEditor({ initial }: { initial: JourneyValues }) {
         <div className="grid gap-4 sm:grid-cols-2">
           <TextInput label="Title" required {...f("title")} />
           <TextInput label="Title (Khmer)" lang="km" {...f("titleKm")} />
-          <TextInput label="Hero option (verb)" required hint="Shown in “I want to … in Cambodia.”" {...f("verb")} />
-          <TextInput label="Hero option (Khmer)" lang="km" {...f("verbKm")} />
+          <TextInput label="Menu label" required hint="Short name in the site menu, e.g. “Work”." {...f("verb")} />
+          <TextInput label="Menu label (Khmer)" lang="km" {...f("verbKm")} />
           <TextArea label="Description" rows={3} {...f("description")} />
           <TextArea label="Description (Khmer)" lang="km" rows={3} {...f("descriptionKm")} />
           <SelectInput

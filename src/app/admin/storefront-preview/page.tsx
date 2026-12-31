@@ -13,12 +13,12 @@ import { PreviewGuard } from "./preview-guard";
 export const metadata = { title: "Storefront preview" };
 export const dynamic = "force-dynamic";
 
-type Draft = HomepageRow & { heroVideoId?: string | null; heroImageId?: string | null; content?: unknown };
+type Draft = HomepageRow & { heroImageId?: string | null; content?: unknown };
 
 /**
  * One area of the public homepage rendered from the unsaved storefront draft,
  * for the live previews on the admin Storefront page (?section=header, hero,
- * journeys, guidance, directory, articles, resources or cta). Without a section
+ * reasons, opportunities, guidance, articles, resources or cta). Without a section
  * it renders the whole page. Falls back to the saved settings when there is no draft.
  */
 export default async function StorefrontPreview({
@@ -33,24 +33,16 @@ export default async function StorefrontPreview({
 
   const saved = await prisma.homepageSettings.findUnique({
     where: { id: 1 },
-    include: { heroVideo: { select: { url: true } }, heroImage: { select: { url: true } } },
+    include: { heroImage: { select: { url: true } } },
   });
   const draft = (saved?.draft ?? null) as Draft | null;
   let row: HomepageRow | null = saved;
   let content: unknown = saved?.content;
   if (draft) {
-    const ids = [draft.heroVideoId, draft.heroImageId].filter((x): x is string => Boolean(x));
-    const media = new Map(
-      (await prisma.media.findMany({ where: { id: { in: ids } }, select: { id: true, url: true } })).map((m) => [
-        m.id,
-        m,
-      ]),
-    );
-    row = {
-      ...draft,
-      heroVideo: draft.heroVideoId ? (media.get(draft.heroVideoId) ?? null) : null,
-      heroImage: draft.heroImageId ? (media.get(draft.heroImageId) ?? null) : null,
-    };
+    const image = draft.heroImageId
+      ? await prisma.media.findUnique({ where: { id: draft.heroImageId }, select: { url: true } })
+      : null;
+    row = { ...draft, heroImage: image };
     content = draft.content;
   }
 
@@ -72,7 +64,7 @@ export default async function StorefrontPreview({
       <div lang={locale} className="mono-media bg-white" data-preview-root>
         <PreviewGuard />
         {section === "hero" && (
-          <SiteHeader locale={locale} t={t} siteName={settings.siteName} storefront={storefront} forceHome />
+          <SiteHeader locale={locale} t={t} siteName={settings.siteName} storefront={storefront} />
         )}
         <HomePage
           params={Promise.resolve({ locale })}
@@ -85,7 +77,7 @@ export default async function StorefrontPreview({
   return (
     <div lang={locale} className="mono-media flex min-h-dvh flex-col bg-white">
       <PreviewGuard />
-      <SiteHeader locale={locale} t={t} siteName={settings.siteName} storefront={storefront} forceHome />
+      <SiteHeader locale={locale} t={t} siteName={settings.siteName} storefront={storefront} />
       <main className="flex-1">
         <HomePage
           params={Promise.resolve({ locale })}

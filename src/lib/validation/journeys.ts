@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { storefrontContentSchema } from "@/lib/storefront";
+import { HOME_SECTION_KEYS, storefrontContentSchema } from "@/lib/storefront";
 import { FIELD_TYPES, optionsSchema, validationSchema } from "@/lib/forms/schema";
 
 const opt = (max: number) =>
@@ -35,24 +35,17 @@ const slug = z
   .refine((s) => !RESERVED_GUIDANCE_SLUGS.includes(s), "This slug is reserved.");
 
 export const homepageSchema = z.object({
-  heroPrefix: req(60),
-  heroPrefixKm: opt(60),
-  heroSuffix: req(60),
-  heroSuffixKm: opt(60),
-  heroSubtitle: opt(300),
-  heroSubtitleKm: opt(300),
-  ctaLabel: req(40),
-  ctaLabelKm: opt(40),
-  heroVideoId: id,
+  // The hero's text lives in `content`; the old hero sentence and video
+  // columns are no longer edited (and stay as they were).
   heroImageId: id,
   sections: z
     .array(
       z.object({
-        key: z.enum(["journeys", "guidance", "directory", "articles", "resources", "cta"]),
+        key: z.enum(HOME_SECTION_KEYS),
         enabled: z.boolean(),
       }),
     )
-    .max(6),
+    .max(HOME_SECTION_KEYS.length),
   resources: z
     .array(
       z.object({

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { Icon } from "./icons";
+import { REASON_ICON, RETURN_REASONS, type ReturnReason } from "@/lib/return-reasons";
 
 export type PlannerSection = {
   key: string;
@@ -13,23 +14,14 @@ export type PlannerSection = {
   guides: { title: string; href: string }[];
 };
 
-const REASONS = ["work", "business", "invest", "volunteer", "live", "family", "retire", "exploring"] as const;
-type Reason = (typeof REASONS)[number];
+const REASONS = RETURN_REASONS;
+type Reason = ReturnReason;
 const COUNTRIES = ["us", "fr", "au", "ca", "nz", "uk", "other"] as const;
 const DURATIONS = ["short", "months", "years", "permanent", "unsure"] as const;
 type Country = (typeof COUNTRIES)[number];
 type Duration = (typeof DURATIONS)[number];
 
-const ICON: Record<Reason, string> = {
-  work: "briefcase",
-  business: "building",
-  invest: "finance",
-  volunteer: "social-enterprise",
-  live: "home",
-  family: "users",
-  retire: "sun",
-  exploring: "compass",
-};
+const ICON = REASON_ICON;
 
 /** Which sections answer each reason, most relevant first. */
 const REASON_SECTIONS: Record<Reason, string[]> = {

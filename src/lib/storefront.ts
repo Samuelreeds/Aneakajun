@@ -2,6 +2,10 @@ import { z } from "zod";
 import type { Locale } from "./i18n/config";
 import { getDictionary, type Dictionary } from "./i18n/dictionaries";
 
+/** Homepage sections in their default order (the admin can reorder and hide them). */
+export const HOME_SECTION_KEYS = ["reasons", "opportunities", "guidance", "articles", "resources", "cta"] as const;
+export type HomeSectionKey = (typeof HOME_SECTION_KEYS)[number];
+
 /**
  * Storefront controls: every piece of homepage (and header) text an admin can
  * rewrite, and every block they can hide. Stored on HomepageSettings.content as
@@ -17,7 +21,7 @@ export type StorefrontGroup = {
   title: string;
   description?: string;
   /** Homepage section this group belongs to (its on/off switch and order live in "Sections"). */
-  section?: "journeys" | "guidance" | "directory" | "articles" | "resources" | "cta";
+  section?: HomeSectionKey;
   toggles: StorefrontToggle[];
   texts: StorefrontText[];
 };
@@ -46,30 +50,51 @@ export const STOREFRONT_GROUPS: StorefrontGroup[] = [
   {
     id: "hero",
     title: "Hero",
-    description: "The photo banner at the top of the homepage. The sentence and button text are edited above.",
+    description: "The banner at the top of the homepage. Its photo is chosen above.",
     toggles: [
-      { key: "hero.subtitle", label: "Subtitle" },
-      { key: "hero.cta", label: "Button" },
-      { key: "hero.scroll", label: "“Scroll” cue" },
+      { key: "hero.eyebrow", label: "Small label" },
+      { key: "hero.subtitle", label: "Intro" },
+      { key: "hero.primary", label: "“Plan your return” button" },
+      { key: "hero.secondary", label: "“Explore Cambodia” button" },
     ],
-    texts: [{ key: "hero.scroll", label: "“Scroll” cue", def: (d) => d.journey.scroll }],
+    texts: [
+      { key: "hero.eyebrow", label: "Small label", def: (d) => d.home.heroEyebrow },
+      { key: "hero.title", label: "Heading", def: (d) => d.home.heroLead },
+      { key: "hero.subtitle", label: "Intro", multiline: true, def: (d) => d.home.heroSub },
+      { key: "hero.primary", label: "“Plan your return” button", def: (d) => d.home.heroPlan },
+      { key: "hero.secondary", label: "“Explore Cambodia” button", def: (d) => d.home.heroExplore },
+    ],
   },
   {
-    id: "journeys",
-    section: "journeys",
-    title: "Explore Cambodia",
-    toggles: [{ key: "journeys.stats", label: "Numbers row (guides, people, organizations, articles)" }],
+    id: "reasons",
+    section: "reasons",
+    title: "What brings you back?",
+    description: "Eight cards that open the Start here planner with that reason chosen.",
+    toggles: [],
     texts: [
-      { key: "journeys.eyebrow", label: "Small label", def: (d) => d.journey.startHere },
-      { key: "journeys.title", label: "Heading", def: (d) => d.journey.explore },
-      { key: "journeys.subtitle", label: "Intro", multiline: true, def: (d) => d.journey.exploreSub },
+      { key: "reasons.eyebrow", label: "Small label", def: (d) => d.home.reasonsEyebrow },
+      { key: "reasons.title", label: "Heading", def: (d) => d.home.reasonsTitle },
+      { key: "reasons.subtitle", label: "Intro", multiline: true, def: (d) => d.home.reasonsSub },
+    ],
+  },
+  {
+    id: "opportunities",
+    section: "opportunities",
+    title: "Featured opportunities",
+    description: "Published opportunities; until there are some, the Work, Business, Invest and Explore sections.",
+    toggles: [],
+    texts: [
+      { key: "opportunities.eyebrow", label: "Small label", def: (d) => d.home.opportunitiesEyebrow },
+      { key: "opportunities.title", label: "Heading", def: (d) => d.home.opportunitiesTitle },
+      { key: "opportunities.subtitle", label: "Intro", multiline: true, def: (d) => d.home.opportunitiesSub },
+      { key: "opportunities.link", label: "“View all” link", def: (d) => d.home.opportunitiesLink },
     ],
   },
   {
     id: "guidance",
     section: "guidance",
-    title: "Popular guidance",
-    toggles: [{ key: "guidance.list", label: "Numbered list next to the featured guide" }],
+    title: "Popular guides",
+    toggles: [],
     texts: [
       { key: "guidance.eyebrow", label: "Small label", def: (d) => d.journey.guides },
       { key: "guidance.title", label: "Heading", def: (d) => d.journey.popularGuidance },
@@ -77,45 +102,15 @@ export const STOREFRONT_GROUPS: StorefrontGroup[] = [
     ],
   },
   {
-    id: "directory",
-    section: "directory",
-    title: "People & organizations",
-    toggles: [
-      { key: "directory.search", label: "Search bar" },
-      { key: "directory.categories", label: "Category grid" },
-      { key: "directory.people", label: "Featured people" },
-      { key: "directory.organizations", label: "Featured organizations" },
-      { key: "directory.recent", label: "Recently added" },
-    ],
-    texts: [
-      { key: "directory.eyebrow", label: "Small label", def: (d) => d.nav.search },
-      { key: "directory.title", label: "Heading", def: (d) => d.journey.discover },
-      { key: "directory.subtitle", label: "Intro", multiline: true, def: (d) => d.journey.discoverSub },
-      { key: "directory.categories", label: "Category grid label", def: (d) => d.home.browseCategories },
-      { key: "directory.people", label: "Featured people heading", def: (d) => d.home.featuredPeople },
-      {
-        key: "directory.organizations",
-        label: "Featured organizations heading",
-        def: (d) => d.home.featuredOrganizations,
-      },
-      {
-        key: "directory.organizationsSub",
-        label: "Featured organizations intro",
-        def: (d) => d.home.featuredOrganizationsSub,
-      },
-      { key: "directory.recent", label: "Recently added heading", def: (d) => d.home.recentlyAdded },
-    ],
-  },
-  {
     id: "articles",
     section: "articles",
-    title: "Latest articles",
+    title: "Stories",
     toggles: [],
     texts: [
-      { key: "articles.eyebrow", label: "Small label", def: (d) => d.nav.articles },
-      { key: "articles.title", label: "Heading", def: (d) => d.home.latestArticles },
-      { key: "articles.subtitle", label: "Intro", multiline: true, def: (d) => d.home.latestArticlesSub },
-      { key: "articles.link", label: "“View all” link", def: (d) => d.home.viewAllArticles },
+      { key: "articles.eyebrow", label: "Small label", def: (d) => d.home.storiesEyebrow },
+      { key: "articles.title", label: "Heading", def: (d) => d.home.storiesTitle },
+      { key: "articles.subtitle", label: "Intro", multiline: true, def: (d) => d.home.storiesSub },
+      { key: "articles.link", label: "“View all” link", def: (d) => d.home.storiesLink },
     ],
   },
   {

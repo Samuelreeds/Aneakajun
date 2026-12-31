@@ -792,9 +792,9 @@ export const HOMEPAGE = {
   ctaLabel: "Learn more",
   ctaLabelKm: "ស្វែងយល់បន្ថែម",
   sections: [
-    { key: "journeys", enabled: true },
+    { key: "reasons", enabled: true },
+    { key: "opportunities", enabled: true },
     { key: "guidance", enabled: true },
-    { key: "directory", enabled: true },
     { key: "articles", enabled: true },
     { key: "resources", enabled: true },
     { key: "cta", enabled: true },

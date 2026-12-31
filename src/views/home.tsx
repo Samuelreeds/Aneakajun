@@ -1,35 +1,21 @@
 import type { Metadata } from "next";
-import { cardLabels } from "@/components/profiles/organization-profile";
-import { ArticleCard, ListingRow, OrganizationTile, PersonCard } from "@/components/site/cards";
-import { Carousel, CarouselItem } from "@/components/site/carousel";
-import { CategoryStrip } from "@/components/site/category-strip";
+import Link from "next/link";
+import { ArticleCard, OpportunityCard } from "@/components/site/cards";
 import { CtaBand } from "@/components/site/cta-band";
-import { JourneyHero } from "@/components/site/journey-hero";
-import { GuidanceRow, GuidanceSpotlight, JourneyCard, SectionHeading } from "@/components/site/journey-cards";
-import { HeroSearch } from "@/components/site/hero-search";
+import { Icon } from "@/components/site/icons";
+import { GuidanceCard, JourneyCard, SectionHeading } from "@/components/site/journey-cards";
 import { ResourceGrid } from "@/components/site/resource-grid";
+import { SplitHero } from "@/components/site/split-hero";
 import { localePath } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { REASON_ICON, RETURN_REASONS } from "@/lib/return-reasons";
 import { pageMetadata } from "@/lib/seo";
+import type { HomeSectionKey, Storefront } from "@/lib/storefront";
 import { getLatestArticles } from "@/server/queries/articles";
-import {
-  getFeaturedGuidance,
-  getHomeStats,
-  getHomepage,
-  getJourneys,
-  type HomeSectionKey,
-} from "@/server/queries/journeys";
-import { getFeaturedOrganizations, getRecentOrganizations } from "@/server/queries/organizations";
-import { getFeaturedPeople, getRecentPeople } from "@/server/queries/people";
-import {
-  categoryOptions,
-  getFeaturedCategories,
-  getLocalizedSettings,
-  locationOptions,
-} from "@/server/queries/taxonomy";
-import type { Storefront } from "@/lib/storefront";
-import type { HomepageData } from "@/server/queries/journeys";
+import { getFeaturedGuidance, getHomepage, getJourneys, type HomepageData } from "@/server/queries/journeys";
+import { listOpportunities } from "@/server/queries/opportunities";
 import { getStorefront } from "@/server/queries/storefront";
+import { getLocalizedSettings } from "@/server/queries/taxonomy";
 import { resolveLocale } from "./locale";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -45,6 +31,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
+/** Sections shown as "opportunities" until real opportunities are published. */
+const OPPORTUNITY_SECTIONS = ["work", "business", "invest", "explore"];
+const DEFAULT_HERO_IMAGE = "/images/hero.jpg";
+
 /**
  * `preview` renders unsaved storefront settings (admin live preview) instead of
  * the saved ones; `preview.only` renders just one area ("hero" or a section key).
@@ -55,220 +45,118 @@ export default async function HomePage({
 }: Props & { preview?: { homepage: HomepageData; storefront: Storefront; only?: string } }) {
   const locale = await resolveLocale(params);
   const t = getDictionary(locale);
-  const [
-    settings,
-    people,
-    orgs,
-    articles,
-    categories,
-    recentPeople,
-    recentOrgs,
-    locations,
-    industries,
-    home,
-    journeys,
-    guides,
-    stats,
-  ] = await Promise.all([
-    getLocalizedSettings(locale),
-    getFeaturedPeople(locale, 8),
-    getFeaturedOrganizations(locale, 5),
-    getLatestArticles(locale, 3),
-    getFeaturedCategories(locale),
-    getRecentPeople(locale, 3),
-    getRecentOrganizations(locale, 3),
-    locationOptions(locale),
-    categoryOptions("INDUSTRY", locale),
+  const [home, journeys, guides, articles, opportunities] = await Promise.all([
     preview ? preview.homepage : getHomepage(locale),
     getJourneys(locale),
-    getFeaturedGuidance(locale, 6),
-    getHomeStats(),
+    getFeaturedGuidance(locale, 4),
+    getLatestArticles(locale, 3),
+    listOpportunities(locale, 4),
   ]);
   const sf = preview?.storefront ?? (await getStorefront(locale));
-  const labels = cardLabels(t);
-  // Interleave recent people and organizations for the "Trending Today"-style grid.
-  const recent = recentPeople.flatMap((p, i) => [
-    { type: "person" as const, data: p },
-    ...(recentOrgs[i] ? [{ type: "organization" as const, data: recentOrgs[i] }] : []),
-  ]);
+  const hasExplore = journeys.some((j) => j.key === "explore");
+  const opportunitySections = OPPORTUNITY_SECTIONS.map((k) => journeys.find((j) => j.key === k)).filter(
+    (j) => j !== undefined,
+  );
 
-  const enabled = home.sections.filter((s) => s.enabled);
-  const [lead, ...moreGuides] = guides;
-  const fmt = new Intl.NumberFormat(locale === "km" ? "km-KH" : "en-US");
-  const statItems = [
-    { n: stats.guides, label: t.journey.statGuides, icon: "doc" },
-    { n: stats.people, label: t.journey.statPeople, icon: "person" },
-    { n: stats.organizations, label: t.journey.statOrgs, icon: "building" },
-    { n: stats.articles, label: t.journey.statArticles, icon: "education" },
-  ];
-  // The hero selector is the single place to choose Live / Visit / Do business on
-  // this page, so this section shows what Aneakajun covers rather than repeating it.
   const blocks: Record<HomeSectionKey, React.ReactNode> = {
-    journeys: journeys.length > 0 && (
-      <section key="journeys" id="explore" className="section scroll-mt-24 bg-white">
+    reasons: (
+      <section key="reasons" id="reasons" className="section scroll-mt-24 bg-white">
         <div className="container-page">
           <SectionHeading
-            eyebrow={sf.t("journeys.eyebrow")}
-            title={sf.t("journeys.title")}
-            subtitle={sf.t("journeys.subtitle")}
+            eyebrow={sf.t("reasons.eyebrow")}
+            title={sf.t("reasons.title")}
+            subtitle={sf.t("reasons.subtitle")}
           />
-          <div className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
-            {journeys.map((j, i) => (
-              <JourneyCard
-                key={j.key}
-                journey={j}
-                locale={locale}
-                guidesLabel={t.journey.guides}
-                ctaLabel={t.journey.readGuide}
-                index={i}
-              />
+          <ul className="grid grid-cols-2 gap-px border border-line bg-line lg:grid-cols-4" data-testid="home-reasons">
+            {RETURN_REASONS.map((r) => (
+              <li key={r}>
+                <Link
+                  href={localePath(locale, `/start?reason=${r}`)}
+                  className="group flex h-full flex-col bg-white p-5 transition-colors hover:bg-ink hover:text-white sm:p-7"
+                >
+                  <span className="grid size-11 place-items-center border border-line transition-colors group-hover:border-white/25">
+                    <Icon name={REASON_ICON[r]} className="size-5" />
+                  </span>
+                  <span className="mt-6 block text-[17px] leading-snug font-semibold sm:mt-8">
+                    {t.planner.reasons[r].title}
+                  </span>
+                  <span className="mt-1.5 hidden text-[15px] leading-relaxed text-ink-soft group-hover:text-white/70 sm:block">
+                    {t.planner.reasons[r].text}
+                  </span>
+                  <span className="mt-auto pt-5">
+                    <Icon
+                      name="arrowRight"
+                      className="size-4 text-muted transition group-hover:translate-x-0.5 group-hover:text-white"
+                    />
+                  </span>
+                </Link>
+              </li>
             ))}
-          </div>
-          {sf.show("journeys.stats") && (
-            <div className="mt-12 sm:mt-16">
-              <ul aria-label={t.journey.statsTitle} className="grid grid-cols-2 border-t border-ink sm:grid-cols-4">
-                {statItems.map((st) => (
-                  <li key={st.label} className="py-6 pr-4">
-                    <span className="min-w-0">
-                      <span className="block text-4xl font-semibold tracking-[-0.03em] text-ink tabular-nums sm:text-5xl sm:leading-none">
-                        {fmt.format(st.n)}
-                      </span>
-                      <span className="mt-3 block truncate text-sm text-muted">{st.label}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
+          </ul>
+        </div>
+      </section>
+    ),
+    opportunities: (opportunities.length > 0 || opportunitySections.length > 0) && (
+      <section key="opportunities" className="section border-t border-line bg-canvas">
+        <div className="container-page">
+          <SectionHeading
+            eyebrow={sf.t("opportunities.eyebrow")}
+            title={sf.t("opportunities.title")}
+            subtitle={sf.t("opportunities.subtitle")}
+            link={
+              opportunities.length > 0
+                ? { href: localePath(locale, "/opportunities"), label: sf.t("opportunities.link") }
+                : undefined
+            }
+          />
+          {opportunities.length > 0 ? (
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {opportunities.map((o) => (
+                <li key={o.id}>
+                  <OpportunityCard item={o} locale={locale} labels={t.opportunities} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div
+              className={`grid gap-px border border-line bg-line sm:grid-cols-2 ${opportunitySections.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}
+            >
+              {opportunitySections.map((j, i) => (
+                <JourneyCard
+                  key={j.key}
+                  journey={j}
+                  locale={locale}
+                  guidesLabel={t.journey.guides}
+                  ctaLabel={t.journey.getStarted}
+                  index={i}
+                />
+              ))}
             </div>
           )}
         </div>
       </section>
     ),
-    guidance: lead && (
-      <section key="guidance" id="guidance" className="section scroll-mt-24 border-t border-line bg-canvas">
+    guidance: guides.length > 0 && (
+      <section key="guidance" id="guidance" className="section scroll-mt-24 border-t border-line bg-white">
         <div className="container-page">
           <SectionHeading
             eyebrow={sf.t("guidance.eyebrow")}
             title={sf.t("guidance.title")}
             subtitle={sf.t("guidance.subtitle")}
+            link={{ href: localePath(locale, "/resources"), label: t.common.viewAll }}
           />
-          <div className={`grid gap-10 lg:gap-14 ${sf.show("guidance.list") ? "lg:grid-cols-[1.15fr_1fr]" : ""}`}>
-            <GuidanceSpotlight
-              guide={lead}
-              locale={locale}
-              featuredLabel={t.journey.featured}
-              readLabel={t.journey.readGuide}
-            />
-            {moreGuides.length > 0 && sf.show("guidance.list") && (
-              <ol className="grid content-start">
-                {moreGuides.map((g, i) => (
-                  <li key={g.id}>
-                    <GuidanceRow guide={g} locale={locale} n={i + 2} />
-                  </li>
-                ))}
-              </ol>
-            )}
-          </div>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {guides.map((g) => (
+              <li key={g.id}>
+                <GuidanceCard guide={g} locale={locale} />
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     ),
-    directory: (
-      <div key="directory">
-        <section className="border-t border-line bg-white pt-16 pb-14 sm:pt-24 sm:pb-16">
-          <div className="container-page">
-            <SectionHeading
-              eyebrow={sf.t("directory.eyebrow")}
-              title={sf.t("directory.title")}
-              subtitle={sf.t("directory.subtitle")}
-            />
-            {sf.show("directory.search") && (
-              <HeroSearch
-                action={localePath(locale, "/search")}
-                locale={locale}
-                typeLabels={{
-                  person: t.search.typePerson,
-                  organization: t.search.typeOrganization,
-                  article: t.search.typeArticle,
-                }}
-                locations={locations}
-                categories={industries}
-                labels={{
-                  keyword: t.common.keyword,
-                  location: t.common.location,
-                  allLocations: t.common.allLocations,
-                  allCategories: t.common.allCategories,
-                  category: t.common.category,
-                  search: t.common.search,
-                }}
-              />
-            )}
-          </div>
-        </section>
-        <div className="bg-white pb-16 sm:pb-24">
-          {sf.show("directory.categories") && (
-            <CategoryStrip
-              label={sf.t("directory.categories")}
-              items={categories.map((c) => ({ ...c, href: localePath(locale, `/search?category=${c.slug}`) }))}
-            />
-          )}
-
-          {people.length > 0 && sf.show("directory.people") && (
-            <section className="container-page border-t border-line pt-16 mt-16 sm:mt-20 sm:pt-20">
-              <SectionHeading
-                eyebrow={t.nav.people}
-                title={sf.t("directory.people")}
-                link={{ href: localePath(locale, "/people"), label: t.common.viewAll }}
-              />
-              <Carousel label={sf.t("directory.people")}>
-                {people.map((p) => (
-                  <CarouselItem key={p.id}>
-                    <PersonCard person={p} locale={locale} labels={labels} />
-                  </CarouselItem>
-                ))}
-              </Carousel>
-            </section>
-          )}
-        </div>
-
-        {orgs.length > 0 && sf.show("directory.organizations") && (
-          <section className="section border-t border-line bg-canvas">
-            <div className="container-page">
-              <SectionHeading
-                eyebrow={t.nav.organizations}
-                title={sf.t("directory.organizations")}
-                subtitle={sf.t("directory.organizationsSub")}
-                link={{ href: localePath(locale, "/organizations"), label: t.common.viewAll }}
-              />
-              <ul
-                className={`grid gap-4 sm:grid-cols-2 ${orgs.length % 3 === 0 || orgs.length === 5 ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}
-              >
-                {orgs.map((o) => (
-                  <li key={o.id}>
-                    <OrganizationTile org={o} locale={locale} />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
-        )}
-
-        {recent.length > 0 && sf.show("directory.recent") && (
-          <section className="section border-t border-line bg-white">
-            <div className="container-page">
-              <SectionHeading eyebrow={sf.t("directory.title")} title={sf.t("directory.recent")} />
-              <ul className="grid gap-4 lg:grid-cols-2">
-                {recent.map((item) => (
-                  <li key={`${item.type}-${item.data.id}`}>
-                    <ListingRow item={item} locale={locale} labels={labels} />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
-        )}
-      </div>
-    ),
     articles: articles.length > 0 && (
-      <section key="articles" className="section border-t border-line bg-white">
+      <section key="articles" className="section border-t border-line bg-canvas">
         <div className="container-page">
           <SectionHeading
             eyebrow={sf.t("articles.eyebrow")}
@@ -287,12 +175,13 @@ export default async function HomePage({
       </section>
     ),
     resources: home.resources.length > 0 && (
-      <section key="resources" className="section border-t border-line bg-canvas">
+      <section key="resources" className="section border-t border-line bg-white">
         <div className="container-page">
           <SectionHeading
             eyebrow={sf.t("resources.eyebrow")}
             title={sf.t("resources.title")}
             subtitle={sf.t("resources.subtitle")}
+            link={{ href: localePath(locale, "/resources"), label: t.common.viewAll }}
           />
           <ResourceGrid items={home.resources} visitLabel={t.journey.visitSite} />
         </div>
@@ -303,13 +192,7 @@ export default async function HomePage({
         <CtaBand
           title={sf.t("cta.title")}
           text={sf.t("cta.text")}
-          action={
-            !sf.show("cta.button")
-              ? null
-              : settings.contactEmail
-                ? { href: `mailto:${settings.contactEmail}`, label: sf.t("cta.button") }
-                : { href: localePath(locale, "/about"), label: sf.t("cta.button") }
-          }
+          action={sf.show("cta.button") ? { href: localePath(locale, "/start"), label: sf.t("cta.button") } : null}
         />
       </div>
     ),
@@ -317,25 +200,20 @@ export default async function HomePage({
 
   const hero = (
     <div data-sf="hero">
-      <JourneyHero
-        prefix={home.heroPrefix}
-        suffix={home.heroSuffix}
-        subtitle={sf.show("hero.subtitle") ? home.heroSubtitle : null}
-        ctaLabel={sf.show("hero.cta") ? home.ctaLabel : null}
-        chooseLabel={t.journey.choose}
-        scrollLabel={sf.show("hero.scroll") ? sf.t("hero.scroll") : null}
-        videoUrl={home.heroVideoUrl}
-        imageUrl={home.heroImageUrl}
-        journeys={journeys.map((j) => ({
-          key: j.key,
-          verb: j.verb,
-          title: j.title,
-          description: j.description,
-          icon: j.icon,
-          accentColor: j.accentColor,
-          coverUrl: j.coverUrl,
-          href: localePath(locale, `/${j.key}`),
-        }))}
+      <SplitHero
+        as="h1"
+        eyebrow={sf.show("hero.eyebrow") ? sf.t("hero.eyebrow") : undefined}
+        title={sf.t("hero.title")}
+        subtitle={sf.show("hero.subtitle") ? sf.t("hero.subtitle") : undefined}
+        imageUrl={home.heroImageUrl ?? DEFAULT_HERO_IMAGE}
+        actions={[
+          ...(sf.show("hero.primary")
+            ? [{ href: localePath(locale, "/start"), label: sf.t("hero.primary"), primary: true }]
+            : []),
+          ...(sf.show("hero.secondary")
+            ? [{ href: localePath(locale, hasExplore ? "/explore" : "/resources"), label: sf.t("hero.secondary") }]
+            : []),
+        ]}
       />
     </div>
   );
@@ -347,6 +225,7 @@ export default async function HomePage({
     return block || <p className="container-page py-16 text-sm text-muted">Nothing to show here yet.</p>;
   }
 
+  const enabled = home.sections.filter((s) => s.enabled);
   return (
     <>
       {hero}

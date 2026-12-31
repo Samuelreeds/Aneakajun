@@ -12,15 +12,6 @@ import { PreviewDraftContext, SectionPreview } from "./section-preview";
 
 type Resource = { title: string; titleKm: string; url: string; description: string; descriptionKm: string };
 export type HomepageValues = {
-  heroPrefix: string;
-  heroPrefixKm: string;
-  heroSuffix: string;
-  heroSuffixKm: string;
-  heroSubtitle: string;
-  heroSubtitleKm: string;
-  ctaLabel: string;
-  ctaLabelKm: string;
-  heroVideo: PickedMedia;
   heroImage: PickedMedia;
   sections: { key: string; enabled: boolean }[];
   resources: Resource[];
@@ -28,15 +19,15 @@ export type HomepageValues = {
 };
 
 function toPayload(v: HomepageValues) {
-  const { heroVideo, heroImage, ...rest } = v;
-  return { ...rest, heroVideoId: heroVideo?.id ?? null, heroImageId: heroImage?.id ?? null };
+  const { heroImage, ...rest } = v;
+  return { ...rest, heroImageId: heroImage?.id ?? null };
 }
 
 const SECTION_LABEL: Record<string, string> = {
-  journeys: "Explore Cambodia (journey cards)",
-  guidance: "Popular guidance",
-  directory: "People & organizations (search, categories, featured)",
-  articles: "Latest articles",
+  reasons: "What brings you back? (reason cards)",
+  opportunities: "Featured opportunities",
+  guidance: "Popular guides",
+  articles: "Stories",
   resources: "Useful resources",
   cta: "Call to action band",
 };
@@ -68,11 +59,6 @@ export function HomepageForm({ initial }: { initial: HomepageValues }) {
     }, delay);
     return () => clearTimeout(timer);
   }, [v]);
-  const f = (k: Exclude<keyof HomepageValues, "heroVideo" | "heroImage" | "sections" | "resources" | "content">) => ({
-    value: v[k],
-    onChange: (x: string) => setV((s) => ({ ...s, [k]: x })),
-    error: errors[k],
-  });
   const setRes = (i: number, patch: Partial<Resource>) =>
     setV((s) => ({ ...s, resources: s.resources.map((r, j) => (j === i ? { ...r, ...patch } : r)) }));
 
@@ -93,34 +79,12 @@ export function HomepageForm({ initial }: { initial: HomepageValues }) {
       >
         {message && <FormAlert kind={message.kind}>{message.text}</FormAlert>}
         <Card
-          title="Hero sentence"
-          description="“[Prefix] [Live / Visit / Business ▾] [suffix]” plus one button — the options come from Journeys."
+          title="Hero photo"
+          description="The photo beside the homepage headline. Without one, the default photo of Angkor Wat is used. The hero's text is edited under “Show, hide and edit text”."
         >
-          <div className="grid gap-4 sm:grid-cols-2">
-            <TextInput label="Prefix" required {...f("heroPrefix")} />
-            <TextInput label="Prefix (Khmer)" lang="km" {...f("heroPrefixKm")} />
-            <TextInput label="Suffix" required {...f("heroSuffix")} />
-            <TextInput label="Suffix (Khmer)" lang="km" {...f("heroSuffixKm")} />
-            <TextInput label="Button label" required {...f("ctaLabel")} />
-            <TextInput label="Button label (Khmer)" lang="km" {...f("ctaLabelKm")} />
-            <TextInput label="Subtitle" {...f("heroSubtitle")} />
-            <TextInput label="Subtitle (Khmer)" lang="km" {...f("heroSubtitleKm")} />
-          </div>
-        </Card>
-        <Card
-          title="Hero media"
-          description="The video plays muted on larger screens when motion is allowed; the image is the fallback on mobile."
-        >
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="max-w-sm">
             <MediaPicker
-              label="Background video"
-              kind="video"
-              value={v.heroVideo}
-              onChange={(m) => setV((s) => ({ ...s, heroVideo: m }))}
-              hint="MP4 or WebM, up to 50 MB."
-            />
-            <MediaPicker
-              label="Fallback / poster image"
+              label="Hero photo"
               value={v.heroImage}
               onChange={(m) => setV((s) => ({ ...s, heroImage: m }))}
             />

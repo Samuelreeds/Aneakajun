@@ -21,20 +21,18 @@ export function Wordmark({ name, className = "" }: { name: string; className?: s
   );
 }
 
-/** Fixed header: transparent over the home hero, a white bar elsewhere. */
+/** Fixed white header on every page. */
 export async function SiteHeader({
   locale,
   t,
   siteName,
   storefront,
-  forceHome,
 }: {
   locale: Locale;
   t: Dictionary;
   siteName: string;
   /** Unsaved settings for the admin preview; defaults to the saved ones. */
   storefront?: Storefront;
-  forceHome?: boolean;
 }) {
   const sf = storefront ?? (await getStorefront(locale));
   const journeys = sf.show("header.sections") ? await getJourneys(locale) : [];
@@ -47,7 +45,7 @@ export async function SiteHeader({
   ];
 
   return (
-    <HeaderFrame forceHome={forceHome}>
+    <HeaderFrame>
       <Link
         href={localePath(locale, "/")}
         aria-label={siteName}

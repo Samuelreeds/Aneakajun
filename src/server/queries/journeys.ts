@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db";
 import type { Locale } from "@/lib/i18n/config";
 import { localizedField, pickTranslation } from "@/lib/i18n/localize";
 import { parseOptions, parseValidation, type FieldDef } from "@/lib/forms/schema";
+import { HOME_SECTION_KEYS, type HomeSectionKey } from "@/lib/storefront";
 import { published } from "./shared";
 
 /* ─────────── Journeys ─────────── */
@@ -245,22 +246,28 @@ export async function guidanceSitemapEntries() {
 
 /* ─────────── Homepage ─────────── */
 
-export const HOME_SECTION_KEYS = ["journeys", "guidance", "directory", "articles", "resources", "cta"] as const;
-export type HomeSectionKey = (typeof HOME_SECTION_KEYS)[number];
+export { HOME_SECTION_KEYS, type HomeSectionKey };
 export type Resource = { title: string; url: string; description: string | null };
 
+/**
+ * Stored section order and switches, read leniently: unknown keys are dropped
+ * and a section missing from the stored list (one added in a later release)
+ * is put back in its default place, right after the section before it.
+ */
 export function parseSections(raw: unknown): { key: HomeSectionKey; enabled: boolean }[] {
   const list = Array.isArray(raw) ? raw : [];
-  const seen = new Set<string>();
   const out: { key: HomeSectionKey; enabled: boolean }[] = [];
   for (const item of list) {
     const key = (item as { key?: unknown })?.key;
-    if (typeof key === "string" && (HOME_SECTION_KEYS as readonly string[]).includes(key) && !seen.has(key)) {
-      seen.add(key);
+    if (typeof key === "string" && (HOME_SECTION_KEYS as readonly string[]).includes(key) && !out.some((o) => o.key === key)) {
       out.push({ key: key as HomeSectionKey, enabled: (item as { enabled?: unknown }).enabled !== false });
     }
   }
-  for (const key of HOME_SECTION_KEYS) if (!seen.has(key)) out.push({ key, enabled: true });
+  HOME_SECTION_KEYS.forEach((key, i) => {
+    if (out.some((o) => o.key === key)) return;
+    const prev = i === 0 ? -1 : out.findIndex((o) => o.key === HOME_SECTION_KEYS[i - 1]);
+    out.splice(prev + 1, 0, { key, enabled: true });
+  });
   return out;
 }
 
@@ -284,15 +291,6 @@ export function parseResources(raw: unknown): RawResource[] {
 
 /** Stored (or draft) homepage settings, as the fields the homepage reads. */
 export type HomepageRow = {
-  heroPrefix?: string | null;
-  heroPrefixKm?: string | null;
-  heroSuffix?: string | null;
-  heroSuffixKm?: string | null;
-  heroSubtitle?: string | null;
-  heroSubtitleKm?: string | null;
-  ctaLabel?: string | null;
-  ctaLabelKm?: string | null;
-  heroVideo?: { url: string } | null;
   heroImage?: { url: string } | null;
   sections?: unknown;
   resources?: unknown;
@@ -303,7 +301,7 @@ export type HomepageData = ReturnType<typeof homepageFromRow>;
 export const getHomepage = cache(async (locale: Locale) => {
   const h = await prisma.homepageSettings.findUnique({
     where: { id: 1 },
-    include: { heroVideo: { select: { url: true } }, heroImage: { select: { url: true } } },
+    select: { sections: true, resources: true, heroImage: { select: { url: true } } },
   });
   return homepageFromRow(h, locale);
 });
@@ -312,11 +310,6 @@ export function homepageFromRow(h: HomepageRow | null | undefined, locale: Local
   const f = (en: string | null | undefined, km: string | null | undefined, fallback = "") =>
     localizedField(en, km, locale) ?? fallback;
   return {
-    heroPrefix: f(h?.heroPrefix, h?.heroPrefixKm, "I want to"),
-    heroSuffix: f(h?.heroSuffix, h?.heroSuffixKm, "in Cambodia."),
-    heroSubtitle: f(h?.heroSubtitle, h?.heroSubtitleKm) || null,
-    ctaLabel: f(h?.ctaLabel, h?.ctaLabelKm, "Learn more"),
-    heroVideoUrl: h?.heroVideo?.url ?? null,
     heroImageUrl: h?.heroImage?.url ?? null,
     sections: parseSections(h?.sections),
     resources: parseResources(h?.resources).map((r): Resource => ({

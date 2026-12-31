@@ -1,8 +1,10 @@
 /**
  * /admin is the Aneakajun hub admin (Storefront, People, Articles…), served by
  * the hub deployment at HUB_ORIGIN and forwarded here so admins use this
- * domain. The return-plan submissions table lives at /admin-submissions.
- * Until HUB_ORIGIN is set, /admin sends people to /admin-submissions.
+ * domain. Return-plan submissions and the waitlist are shown in the hub admin
+ * (Admin > Return plans), so /admin-submissions sends people there. Until
+ * HUB_ORIGIN is set, the old submissions table stays at /admin-submissions
+ * and /admin sends people to it.
  */
 const HUB_ORIGIN = process.env.HUB_ORIGIN?.replace(/\/+$/, "");
 
@@ -24,7 +26,9 @@ const nextConfig = {
   },
 
   async redirects() {
-    if (HUB_ORIGIN) return [];
+    if (HUB_ORIGIN) {
+      return [{ source: "/admin-submissions", destination: "/admin/return-plans", permanent: false }];
+    }
     return [{ source: "/admin", destination: "/admin-submissions", permanent: false }];
   },
   };
